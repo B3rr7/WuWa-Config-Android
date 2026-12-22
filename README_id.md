@@ -28,6 +28,9 @@ konfigurasi Unreal Engine untuk Wuthering Waves — tanpa root, tanpa PC, tanpa 
 > [!WARNING]
 > **Disclaimer** — WuWaConfig **tidak tergabung atau tidak didukung oleh Kuro Games atau Wuthering Waves**. Ini adalah alat dibuat oleh fan untuk tujuan pendidikan dan penelitian. Alat ini hanya mengedit file konfigurasi lokal: tidak ada code injection, tidak ada memory patching, dan tidak ada perubahan protokol jaringan. Memodifikasi file game masih tetap bisa di bawah Syarat Layanan (Terms of Service). **Gunakan dengan risiko sendiri.**
 
+> [!IMPORTANT]
+> **Aset game bukan berlisensi MIT.** Lisensi MIT hanya mencakup kode sumber dan dokumentasi asli WuWaConfig. Seni karakter, sprite, ikon, dan aset game Wuthering Waves lainnya yang dibundel di aplikasi atau situs (termasuk `app/src/main/assets/gacha_avatars/`, `app/src/main/assets/material_icons/`, `site/mall/`, dan citra di `site/screenshots/`) tetap milik Kuro Games dan pemegang hak masing-masing. Tidak ada klaim kepemilikan atau lisensi; lihat [NOTICE](NOTICE).
+
 > [!NOTE]
 > **Hanya Android 8.0 (API 26) dan versi baru.** Tidak ada build iOS, dan tidak diperlukan PC, Mac, atau Linux — aplikasi menerapkan protokol ADB sendiri.
 
@@ -471,9 +474,15 @@ Lihat [SECURITY.md](SECURITY.md) untuk kebijakan keamanan penuh — untuk melapo
 
 ---
 
+## Lisensi
+
+Kode sumber dan dokumentasi asli WuWaConfig dilisensikan di bawah [MIT License](LICENSE). Aset game Wuthering Waves — termasuk seni karakter, avatar, sprite, ikon, dan tangkapan layar yang menampilkannya — **dikecualikan dari MIT License** dan tetap milik Kuro Games serta pemegang haknya masing-masing; lihat [NOTICE](NOTICE). Ini tidak memberikan izin untuk menggunakan ulang aset game dan tidak menghilangkan risiko permintaan takedown oleh pemegang hak.
+
+---
+
 ## Credits
 
-- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), panduan resmi, SDK dan APIs gacha (builds karakter, coba featured-character, login passport, player roster, riwayat convene), dan seni karakter dan item yang dibundel di `gacha_avatars/` (183 file) dan `material_icons/` (149 file). Semua nama game, seni karakter dan data dalam-game adalah Kuro; setiap API call adalah user-initiated dan aplikasi tidak memegang credential Kuro pun.
+- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), panduan resmi, SDK dan APIs gacha (builds karakter, coba featured-character, login passport, player roster, riwayat convene), dan seni karakter dan item yang dibundel di `gacha_avatars/` (183 file) dan `material_icons/` (149 file). Semua nama game, seni karakter dan data dalam-game adalah Kuro dan tidak tercakup lisensi MIT (lihat [NOTICE](NOTICE)); setiap API call adalah user-initiated dan aplikasi tidak memegang credential Kuro pun.
 - **Wuthering Waves Wiki (wiki.gg)** — sumber seni yang dibundel dan tabel biaya calculator diambil daripadanya, tetap terkini oleh `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` dan `tools/update_calculator_data.py`.
 - **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) — typeface UI yang dibundel.
 

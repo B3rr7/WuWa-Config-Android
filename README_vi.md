@@ -29,6 +29,9 @@ file cấu hình Unreal Engine cho Wuthering Waves — không cần root, không
 > [!WARNING]
 > **Lưu ý hết phách** — WuWaConfig **không liên quan hoặc không được bảo trợ bởi Kuro Games hay Wuthering Waves**. Đây là công cụ do fan làm ra mục đích giáo dục và nghiên cứu. Nó chỉ chỉnh sửa file cấu hình cục bộ: không có chèn code, không có patch nhớ, không có thay đổi giao thức mạng. Việc chỉnh sửa file game có thể vẫn nằm dưới quyền Hợp đồng Sử dụng (Terms of Service). **Sử dụng tại chính mình rủi ro.**
 
+> [!IMPORTANT]
+> **Tài sản trò chơi không được cấp phép theo MIT.** Giấy phép MIT chỉ áp dụng cho mã nguồn và tài liệu gốc của WuWaConfig. Nghệ thuật nhân vật, sprite, biểu tượng và các tài sản trò chơi Wuthering Waves khác được đóng gói trong ứng dụng hoặc trang web (bao gồm `app/src/main/assets/gacha_avatars/`, `app/src/main/assets/material_icons/`, `site/mall/` và hình ảnh trong `site/screenshots/`) vẫn thuộc quyền sở hữu của Kuro Games và các chủ sở hữu quyền tương ứng. Không có quyền sở hữu hay giấy phép nào được tuyên bố; xem [NOTICE](NOTICE).
+
 > [!NOTE]
 > **Chỉ Android 8.0 (API 26) và mới hơn.** Không có bản iOS, và không cần máy tính để bàn hay Linux — ứng dụng triển khai giao thức ADB tự thân.
 
@@ -472,9 +475,15 @@ Xem [SECURITY.md](SECURITY.md) để xem chính sách bảo mật toàn phần �
 
 ---
 
+## Giấy phép
+
+Mã nguồn và tài liệu gốc của WuWaConfig được cấp phép theo [MIT License](LICENSE). Các tài sản trò chơi Wuthering Waves — bao gồm nghệ thuật nhân vật, ảnh đại diện, sprite, biểu tượng và ảnh chụp màn hình có hiển thị chúng — **bị loại trừ khỏi MIT License** và vẫn thuộc quyền sở hữu của Kuro Games cùng các chủ sở hữu quyền tương ứng; xem [NOTICE](NOTICE). Điều này không cấp quyền sử dụng lại tài sản trò chơi và không loại bỏ rủi ro bị chủ sở hữu quyền yêu cầu gỡ bỏ.
+
+---
+
 ## Credits
 
-- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), hướng dẫn chính thức, SDK và APIs gacha (builds nhân vật, cờ featured-character, login passport, player roster, lịch sử convene), và nghệ phẩm nhân vật và item bundled trong `gacha_avatars/` (183 file) và `material_icons/` (149 file). Tất cả tên game, nghệ nhân art và dữ liệu trong-game là của Kuro; mỗi API call là do user khởi động và app không giữ bất kỳ credential Kuro nào.
+- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), hướng dẫn chính thức, SDK và APIs gacha (builds nhân vật, cờ featured-character, login passport, player roster, lịch sử convene), và nghệ phẩm nhân vật và item bundled trong `gacha_avatars/` (183 file) và `material_icons/` (149 file). Tất cả tên game, nghệ nhân art và dữ liệu trong-game là của Kuro và không thuộc phạm vi MIT License (xem [NOTICE](NOTICE)); mỗi API call là do user khởi động và app không giữ bất kỳ credential Kuro nào.
 - **Wuthering Waves Wiki (wiki.gg)** — nguồn nghệ phẩm bundled và bảng giá료 cho calculator được lấy từ, được cập nhật bởi `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` và `tools/update_calculator_data.py`.
 - **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) — typeface UI bundled.
 

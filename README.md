@@ -30,6 +30,15 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 > network protocol changes. Modifying game files may still fall under the game's
 > Terms of Service. **Use at your own risk.**
 
+> [!IMPORTANT]
+> **Game assets are not MIT-licensed.** The MIT License covers WuWaConfig's original
+> source code and documentation only. Wuthering Waves character art, sprites, icons,
+> and other game assets bundled in the app or site (including
+> `app/src/main/assets/gacha_avatars/`, `app/src/main/assets/material_icons/`,
+> `site/mall/`, and imagery in `site/screenshots/`) remain the property of Kuro Games
+> and their respective rights holders. No ownership or license is claimed; see
+> [NOTICE](NOTICE).
+
 > [!NOTE]
 > **Android 8.0 (API 26) and newer only.** There is no iOS build, and a PC, Mac or
 > Linux machine is not required — the app implements the ADB wire protocol itself.
@@ -495,14 +504,27 @@ vulnerability, open a private [GitHub Security Advisory](https://github.com/B3rr
 
 ---
 
+## License
+
+WuWaConfig's original source code and documentation are licensed under the
+[MIT License](LICENSE). Wuthering Waves game assets — including character art,
+avatars, sprites, icons, and screenshots depicting them — are **excluded from the
+MIT License** and remain the property of Kuro Games and their respective rights
+holders; see [NOTICE](NOTICE). This does not grant permission to reuse game assets
+and does not remove the risk of a takedown request by a rights holder.
+
+---
+
 ## Credits
 
 - **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), its
   official guide, SDK and gacha APIs (character builds, featured-character flags,
   passport login, player roster, convene history), and the character, weapon and
   item art bundled in `gacha_avatars/` (183 files) and `material_icons/`
-  (149 files). All game names, character art and in-game data are Kuro's; every
-  API call is user-initiated and the app holds no Kuro credentials of its own.
+  (149 files), and displayed on the site in `site/mall/`. All game names,
+  character art and in-game data are Kuro's and are not covered by the MIT
+  License (see [NOTICE](NOTICE)); every API call is user-initiated and the app
+  holds no Kuro credentials of its own.
 - **Wuthering Waves Wiki (wiki.gg)** — the community wiki the bundled art and the
   calculator's material-cost tables are fetched from, kept current by
   `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` and

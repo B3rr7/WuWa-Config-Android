@@ -1,0 +1,23 @@
+WuWaConfig — Third-Party Game Asset Notice
+==========================================
+
+The MIT License in LICENSE applies only to WuWaConfig's original source code
+and documentation. It does not grant any rights to Wuthering Waves game
+assets, trademarks, or other third-party material.
+
+All Wuthering Waves game assets in this repository, app, and website —
+including, without limitation, character portraits and avatars
+(app/src/main/assets/gacha_avatars/), material icons
+(app/src/main/assets/material_icons/), character sprites and attribute icons
+(site/mall/), and screenshots or other imagery that depict them (including
+site/screenshots/) — remain the property of Kuro Games and their respective
+rights holders. They are included for fan-made, informational, and
+identification purposes only. No ownership or license is claimed.
+
+The MIT License does not grant permission to reuse, redistribute, or sell
+these game assets, and nothing in this repository should be read as granting
+such permission.
+
+WuWaConfig is not affiliated with, sponsored by, or endorsed by Kuro Games or
+Wuthering Waves. Rights holders may request removal of their material at any
+time; this notice does not eliminate that risk.
