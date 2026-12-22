@@ -500,11 +500,11 @@ vulnerability, open a private [GitHub Security Advisory](https://github.com/B3rr
 - **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), its
   official guide, SDK and gacha APIs (character builds, featured-character flags,
   passport login, player roster, convene history), and the character, weapon and
-  item art bundled in `gacha_avatars/` (181 files) and `material_icons/`
-  (148 files). All game names, character art and in-game data are Kuro's; every
+  item art bundled in `gacha_avatars/` (183 files) and `material_icons/`
+  (149 files). All game names, character art and in-game data are Kuro's; every
   API call is user-initiated and the app holds no Kuro credentials of its own.
-- **Wuthering Waves Fandom Wiki** — the source the bundled art and the calculator's
-  material-cost tables are fetched from, kept current by
+- **Wuthering Waves Wiki (wiki.gg)** — the community wiki the bundled art and the
+  calculator's material-cost tables are fetched from, kept current by
   `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` and
   `tools/update_calculator_data.py`.
 - **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) —

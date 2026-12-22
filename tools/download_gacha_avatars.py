@@ -33,7 +33,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-API = "https://wutheringwaves.fandom.com/api.php"
+API = "https://wutheringwaves.wiki.gg/api.php"
 USER_AGENT = "WuWaConfig-avatar-downloader/1.0 (on-device config tool)"
 OUTPUT_DIR = Path("app/src/main/assets/gacha_avatars")
 

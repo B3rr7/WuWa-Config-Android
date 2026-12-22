@@ -1,7 +1,8 @@
 name: Update calculator data
 
-# Regenerates the calculator's character/weapon/cost tables from the Fandom wiki
-# and commits the result to tools/data/calculator_materials.json. The app
+# Regenerates the calculator's character/weapon/cost tables from the
+# Wuthering Waves Wiki (https://wutheringwaves.wiki.gg/) and commits the result
+# to tools/data/calculator_materials.json. The app
 # fetches that file at runtime (see MaterialData.refresh), so a new character or
 # a retuned cost reaches every install without an app update.
 #

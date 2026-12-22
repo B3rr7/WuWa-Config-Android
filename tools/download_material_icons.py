@@ -36,7 +36,7 @@ import urllib.request
 from io import BytesIO
 from pathlib import Path
 
-API = "https://wutheringwaves.fandom.com/api.php"
+API = "https://wutheringwaves.wiki.gg/api.php"
 USER_AGENT = "WuWaConfig-material-icon-downloader/1.0 (on-device config tool)"
 ASSET_PATH = Path("app/src/main/assets/config/calculator_materials.json")
 OUTPUT_DIR = Path("app/src/main/assets/material_icons")

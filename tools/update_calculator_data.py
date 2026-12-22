@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Fetches material cost data from Wuthering Waves Fandom Wiki and generates
-assets/config/calculator_materials.json.
+"""Fetches material cost data from the Wuthering Waves Wiki (wiki.gg) and
+generates assets/config/calculator_materials.json.
 
 Run manually:
     python3 tools/update_calculator_data.py
@@ -15,7 +15,7 @@ import urllib.request
 import urllib.parse
 from pathlib import Path
 
-API = "https://wutheringwaves.fandom.com/api.php"
+API = "https://wutheringwaves.wiki.gg/api.php"
 OUT = Path(__file__).resolve().parent.parent / "app" / "src" / "main" / "assets" / "config" / "calculator_materials.json"
 # The hosted copy the app fetches at runtime. Committed to the repo and served
 # (free, over HTTPS) by raw.githubusercontent.com. The GitHub Action refreshes
@@ -293,7 +293,7 @@ def _string_list(raw: str) -> list[str]:
 
 
 def parse_lua_table(text: str, key: str) -> dict:
-    """Very small parser for the Fandom Lua data modules."""
+    """Very small parser for the wiki.gg Lua data modules."""
     # Extract nested fields from the return table.
     out = {}
     # Find each top-level entry: ['Name'] = { ... } or ["Name"] = { ... }.
@@ -379,7 +379,7 @@ def build_asset() -> dict:
 
     return {
         "version": 1,
-        "source": "wutheringwaves.fandom.com",
+        "source": "wutheringwaves.wiki.gg",
         "sourceTimestamp": fetch_source_timestamp(),
         "characterAscensionPhases": parse_character_ascension(fetch_wikitext(CHAR_ASC_MODULE)),
         **parse_skill_costs(fetch_wikitext(SKILL_MODULE)),
@@ -392,7 +392,7 @@ def build_asset() -> dict:
 def main():
     print("Fetching character ascension data...")
     asset = build_asset()
-    json_text = json.dumps(asset, indent=2, ensure_ascii=False)
+    json_text = json.dumps(asset, indent=2, ensure_ascii=False) + "\n"
     if OUT.exists() and OUT.read_text(encoding="utf-8") == json_text:
         print("No changes; asset is already up to date.")
         return

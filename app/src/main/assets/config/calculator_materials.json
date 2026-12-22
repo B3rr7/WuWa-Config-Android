@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source": "wutheringwaves.fandom.com",
-  "sourceTimestamp": "2026-11-08T10:27:21Z",
+  "source": "wutheringwaves.wiki.gg",
+  "sourceTimestamp": "2026-12-22T07:32:32Z",
   "characterAscensionPhases": [
     {
       "phase": 1,
@@ -668,6 +668,30 @@
         "FF Exoswarm Core"
       ],
       "skillBoss": "Gold in Memory"
+    },
+    "Anna": {
+      "rarity": 5,
+      "boss": "Cagebreaker's Slough",
+      "local": "\"Blood and Marrow\"",
+      "common": [
+        "LF Warborn Core",
+        "MF Warborn Core",
+        "HF Warborn Core",
+        "FF Warborn Core"
+      ],
+      "wsm": [
+        "Rain-Etched Stone",
+        "Drizzle-Etched Stone",
+        "Shower-Etched Stone",
+        "Storm-Etched Stone"
+      ],
+      "dwsm": [
+        "LF Warborn Core",
+        "MF Warborn Core",
+        "HF Warborn Core",
+        "FF Warborn Core"
+      ],
+      "skillBoss": "To Tomorrow"
     },
     "Augusta": {
       "rarity": 5,
@@ -3000,6 +3024,24 @@
         "Basic Ring",
         "Improved Ring",
         "Tailored Ring"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
+    "Meow": {
+      "rarity": 5,
+      "ascension": [
+        "Fractured Shell",
+        "Aftertune Shell",
+        "Remnant Shell",
+        "Reverb Shell"
+      ],
+      "common": [
+        "LF Artificial Core",
+        "MF Artificial Core",
+        "HF Artificial Core",
+        "FF Artificial Core"
       ],
       "baseAtk": null,
       "secondStatType": null,
