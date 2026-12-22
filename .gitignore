@@ -34,6 +34,7 @@ release.jks
 # never part of the shipped project.
 apk_extract/
 apk_extract_381/
+apk_extract_400/
 logs/
 
 # ── Local analysis helpers ──────────────────────────────────────────────────

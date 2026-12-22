@@ -237,8 +237,8 @@ class GameProfile internal constructor(
         // ── compiled-in defaults: the values this app shipped with. Every one of
         // these is also the value the corresponding asset key must contain, so a
         // missing key is a no-op rather than a regression. ──
-        const val DEFAULT_GAME_VERSION = "3.7.0"
-        const val DEFAULT_VERSION_CODE = 180055720
+        const val DEFAULT_GAME_VERSION = "4.0.0"
+        const val DEFAULT_VERSION_CODE = 187841781
         const val DEFAULT_ENGINE_GENERATION = "UE4"
         const val DEFAULT_PACKAGE = "com.kurogame.wutheringwaves.global"
         const val DEFAULT_CONFIG_PATH = "files/UE4Game/Client/Client/Saved/Config/Android"
