@@ -13,7 +13,7 @@
 [![Release](https://img.shields.io/github/v/release/B3rr7/WuWa-Config-Android?label=Download&color=purple)](https://github.com/B3rr7/WuWa-Config-Android/releases)
 [![Stars](https://img.shields.io/github/stars/B3rr7/WuWa-Config-Android?style=flat&logo=github)](https://github.com/B3rr7/WuWa-Config-Android/stargazers)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-4CAF50)](https://github.com/B3rr7/WuWa-Config-Android)
 
 Bebas biaya, open-source Android toolkit yang menghasilkan, mengoptimalkan dan men-deploy
@@ -41,7 +41,7 @@ konfigurasi Unreal Engine untuk Wuthering Waves — tanpa root, tanpa PC, tanpa 
 - **Config generator** — menulis 5 file INI (`Engine.ini`, `Scalability.ini`, `GameUserSettings.ini`, `DeviceProfiles.ini`, `Hardware.ini`) disesuaikan untuk chipset Anda di Snapdragon, Dimensity, Exynos, dan Tensor. Menetapkan `FullscreenMode=0` untuk menghindari bug viewport windowed Android.
 - **SmartBrain device scoring** — skor 0–100 yang diderivasi dari GPU tier, RAM, resolusi, support Vulkan, perilaku termal, dan frame drops tercatat, dipetakan ke preset yang direkomendasikan.
 - **8 quality presets** — `potato` → `cinematic`, setiap tingkat memiliki rank detail sendiri. Setiap tier sebenarnya berbeda dalam screen percentage, shadow resolution, SSR, mip bias, streaming multiplier, view distance, foliage LOD, LOD bias, dan grass culling.
-- **CVar database** — 5,405 CVar engine plus 735 kunci yang diawasi. CVar redundant, tidak dikenal, dan mati platform dikomentari dengan marker `; [CVarDB] <reason>`. Mode terbatas strips 31 CVar yang diketahui membuat aplikasi tidak stabil.
+- **CVar database** — 5,472 CVar engine plus 735 kunci yang diawasi. CVar redundant, tidak dikenal, dan mati platform dikomentari dengan marker `; [CVarDB] <reason>`. Mode terbatas strips 31 CVar yang diketahui membuat aplikasi tidak stabil.
 - **Engine generation detection** — membaca banner `++UE4+…` / `++UE5+…` dari `Client.log` dan menekan CVar hanya untuk UE5 yang tidak aktif pada build UE4.
 - **Gacha pity tracker** — semua 11 pool convene, tanpa batas pencatatan, dengan state guaranteed/50-50 per banner dan prediksi 5★ selanjutnya.
 - **Battle stats & player profile** — mendekripsi dan menganalisis `Client.log` untuk figur combate, dodge, gerak, dan echo-skill, serta UID baca-saja, server, dan tower.
@@ -226,7 +226,7 @@ Lantai opsi penuh ter dokumentasi di
 
 ## Build
 
-**Yêubutuhan:** JDK 17, Android SDK dengan **platform 37** terinstal. Gradle sendiri disediakan oleh wrapper (9.6.0).
+**Yêubutuhan:** JDK 17, Android SDK dengan **platform 37** terinstal. Gradle sendiri disediakan oleh wrapper (9.8.1).
 
 ```bash
 git clone https://github.com/B3rr7/WuWa-Config-Android.git
@@ -234,7 +234,7 @@ cd WuWa-Config-Android
 
 ./gradlew ktlintCheck        # style gate (CI enforces this)
 ./gradlew lint               # Android Lint
-./gradlew testDebugUnitTest  # 66 test classes, 988 tests
+./gradlew testDebugUnitTest  # 75 test classes, 1,091 tests
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/WuWaConfig-debug.apk
 ```
 
@@ -258,17 +258,17 @@ Build debug menggunakan `applicationIdSuffix = ".debug"`, sehingga mereka memili
 
 | Area | Pilihan |
 |---|---|
-| Bahasa | Kotlin 2.2.20, JDK 17, AGP 9.4.0, KSP 2.3.12 |
-| UI | Jetpack Compose, Material 3, BOM 2026.04.01 |
+| Bahasa | Kotlin 2.4.21, JDK 17, AGP 9.4.1, KSP 2.3.12 |
+| UI | Jetpack Compose, Material 3, BOM 2026.09.00 |
 | Navigation | Navigation 3 (`navigation3-runtime` / `-ui` 1.1.7), `@Serializable` route keys tipe |
 | Architecture | MVVM — 11 `AndroidViewModel`s + `StateFlow`, `Application` sebagai service locator |
 | Async | kotlinx-coroutines 1.11.0 |
-| Media | Coil 3.3.0, Media3 ExoPlayer 1.7.1 |
+| Media | Coil 3.6.3, Media3 ExoPlayer 1.11.1 |
 | Security | `AndroidKeyStore` platform (AES-256-GCM), Shizuku UserService, DocumentFile |
-| Serialization | Gson 2.13.2, kotlinx-serialization (nav keys) |
-| Agents | `androidx.appfunctions` 1.0.0-alpha11 |
+| Serialization | Gson 2.14.0, kotlinx-serialization (nav keys) |
+| Agents | `androidx.appfunctions` 1.0.0-alpha13 |
 | SDK | min 26 · target 36 · compile 37 |
-| Kualitas | ktlint 12.1.0 · Android Lint · JUnit 4.13.2 · Mockito 5.11.0 |
+| Kualitas | ktlint CLI 1.0.1 (plugin 14.2.0) · Android Lint · JUnit 4.13.2 · Mockito 5.24.0 |
 
 ---
 
@@ -280,7 +280,7 @@ WuWaConfigApp (Application)  — service locator, no DI framework
 │                   ├── ShizukuBackend  ShellUserService Binder IPC, script-file fallback
 │                   ├── RootBackend     su -c
 │                   └── SafBackend      DocumentFile, persistable tree URI
-├── CvarDatabase    5,405 CVars, async-loaded from assets
+├── CvarDatabase    5,472 CVars, async-loaded from assets
 ├── ConfigGenerator 8 presets → 5 INIs
 └── LogRepository   ring buffer, 1 000 entries
 
@@ -291,7 +291,7 @@ MainActivity — single Activity, Navigation 3
 ```
 
 <details>
-<summary><b>Package map — 122 file Kotlin</b></summary>
+<summary><b>Package map — 132 file Kotlin</b></summary>
 
 ```
 app/src/main/java/com/wuwaconfig/app/
@@ -320,8 +320,8 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── ConfigManager.kt          facade over BackupStore / ProfileExtractor / HashMonitor
 │   ├── TuningProfile.kt          externalised tuning data (presets, paths, classifier patterns)
 │   ├── GameProfile.kt            externalised game knowledge (paths, log names, CVar lists, pity)
-│   ├── CvarDatabase.kt           5,405 CVars from assets, optimizeIniText rewriter
-│   ├── CvarCategorizer.kt        3-level prefix/substring matching → 19 categories
+│   ├── CvarDatabase.kt           5,472 CVars from assets, optimizeIniText rewriter
+│   ├── CvarCategorizer.kt        3-level prefix/substring matching → 18 categories
 │   ├── CvarOptimizer.kt          GPU-tier regex → tuned profile for the current device
 │   ├── CvarPlatformScope.kt      OS × API-level × engine-generation CVar applicability
 │   ├── ForbiddenCvars.kt         31 unstable CVars, stripped in restricted mode
@@ -349,9 +349,11 @@ app/src/main/java/com/wuwaconfig/app/
 │   └── ChipsetDetector.kt        Snapdragon / MediaTek / Exynos / Tensor identification
 
 ├── data/                         theme engine persistence (the project's only DataStore)
+│   ├── ThemePersistence.kt       pure default and storage-key decisions for the theme
+│   └── ThemePreferencesRepository.kt  DataStore-backed ThemeConfig repository
 
 ├── model/                        data classes, stores and the log buffer
-│   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (29 fields), GeneratedIni
+│   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (28 fields), GeneratedIni
 │   ├── GamePaths.kt              every on-device path the app touches, in one place
 │   ├── LogInfo.kt                device facts parsed out of the log banner
 │   ├── LogEntry.kt               LogLevel, LogEntry
@@ -366,7 +368,7 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── GachaRecord.kt            GachaPoolType (11 pools), GachaData, pity state
 │   ├── CalculatorModels.kt       CalculatorCharacter/Weapon/Result, MaterialGroup/Item
 │   ├── CacheTtl.kt               TTL helper shared by the cached stores
-│   └── VerificationReport.kt     CvarCategory (19), CvarDetail, VerificationReport
+│   └── VerificationReport.kt     CvarCategory (18), CvarDetail, VerificationReport
 
 ├── nav/                          Navigation 3
 │   ├── Destinations.kt           16 @Serializable NavKey objects, ALL_DESTINATIONS, startDestination
@@ -395,12 +397,34 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── CalculatorViewModel.kt    material / progression calculator
 │   ├── CharacterViewModel.kt     Kuro passport login, character selection, builds
 │   ├── DeviceOps.kt              app-scoped mutex serializing every device-touching operation
-│   ├── components/Components.kt  GlassCard, GlassButton, GradientBackground, GlitchText, LogViewer
+│   ├── ModifyCountLabel.kt       per-file modification-count display states
+│   ├── anim/
+│   │   ├── AnimHelpers.kt        shared math/draw helpers for the Canvas sims
+│   │   ├── AnimTheme.kt          maps the active palette into the Canvas sims
+│   │   ├── BrainMapping.kt       LogInfo → extracted signal lines for the brain sim
+│   │   ├── BrainSim.kt           neuron-network sim engine
+│   │   ├── GeoLoading.kt         geometric deploy/pity/battle loading patterns
+│   │   ├── LoadAndReadAnimation.kt  load/read progress animation and profile handoff
+│   │   ├── LogBrainAnimation.kt  log scan → SmartBrain score overlay
+│   │   └── ProfileDataLoader.kt  player-profile extraction console
+│   ├── components/
+│   │   ├── Components.kt         GlassCard, GlassButton, GradientBackground, GlitchText, LogViewer
+│   │   ├── CancelledBanner.kt    cancelled-operation banner
+│   │   ├── GachaAvatar.kt        gacha character/weapon portraits via Coil
+│   │   ├── MaterialIcons.kt      material name → bundled icon
+│   │   ├── PortraitAssets.kt     calculator character/weapon portrait resolution
+│   │   └── RemoteImage.kt        Coil remote image with explicit loading/error states
 │   ├── theme/
-│   │   ├── Color.kt              single immutable neon palette behind one state holder
+│   │   ├── Color.kt              base backgrounds, NeonPalette, saturation helpers
+│   │   ├── ElementColor.kt       element name/id → accent colour
+│   │   ├── Motion.kt             shared navigation transitions
+│   │   ├── PaletteColors.kt      per-palette Material 3 + accent colour slots
+│   │   ├── ReducedMotion.kt      accessibility animation-scale check
 │   │   ├── Theme.kt              Material 3 schemes, edge-to-edge, dynamic colour
+│   │   ├── ThemeEnums.kt         UiStyle/ColorPalette enums persisted by name + shapes
+│   │   ├── ThemeTokens.kt        surface/edge modes and shape tokens
 │   │   └── Type.kt               Rajdhani, serif and monospace families + Typography
-│   └── screens/                  16 screens
+│   └── screens/                  17 screens + GachaStatsSection
 │       ├── SetupScreen.kt            onboarding
 │       ├── TermsScreen.kt            terms of use
 │       ├── UserGuideScreen.kt        local HTML guide in a WebView
@@ -417,8 +441,9 @@ app/src/main/java/com/wuwaconfig/app/
 │       ├── SettingsScreen.kt         preferences, theme, updates
 │       ├── ThemeSettingsScreen.kt    style × palette × mode picker
 │       ├── MyCharacterScreen.kt      Kuro character view: login, builds, gear
-│       └── CalculatorScreen.kt       material / progression calculator
-
+│       ├── CalculatorScreen.kt       material / progression calculator
+│       └── GachaStatsSection.kt      lifetime gacha stats section
+│
 ├── util/
 │   ├── LineDiff.kt           DiffLine/DiffResult, LineDiff.compute, Hashing.md5Of
 │   ├── AtomicFile.kt         temp + fsync + rename(2), so a crash can't truncate a store
@@ -429,7 +454,7 @@ app/src/main/java/com/wuwaconfig/app/
 
 ├── update/UpdateManager.kt   GitHub release check; refuses an APK whose cert differs
 
-└── assets/cvars/              libUE4_cvars.txt (5,405 active) + config_monitor_{cvars,values}.txt (735 each)
+└── assets/cvars/              libUE4_cvars.txt (5,472 active + 946 commented) + config_monitor_{cvars,values}.txt (735 each)
 ```
 
 </details>
@@ -465,7 +490,7 @@ adb shell cmd app_function execute-app-function \
 ## Privasi & keamanan
 
 - **Tidak ada telemetry.** Tidak ada Firebase, Crashlytics, atau Sentry. Aplikasi tidak pernah menghubungi server yang Anda tidak memulai request.
-- **Jaringan lokal saja.** `network_security_config.xml` hanya mengizinkan cleartext ke `127.0.0.1` / `localhost`. Riwayat gacha diBroadcast dalam-process melalui `LocalBroadcastManager`.
+- **Tanpa lalu lintas cleartext.** `network_security_config.xml` tidak memberi pengecualian cleartext; setiap klien HTTP memakai HTTPS dengan trust bawaan platform, sedangkan ADB memakai socket TCP mentah. Riwayat gacha disiarkan dalam-process melalui `LocalBroadcastManager`.
 - **Kunci dienkripsi di tempat.** Material kunci ADB ditulis melalui `AndroidKeyStore` AES-256-GCM key (`AdbKeyVault`). Ketergantungan `androidx.security:security-crypto` lama hanya bertahan agar blob Tink ditulis oleh release lama tetap bisa dibaca — key yang tidak bisa dibaca akan secara sendirian memutar identitas ADB pengguna dan memaksa otorisasi RSA baru.
 - **Backup dinonaktifkan.** `allowBackup="false"`, sehingga tidak ada yang bisa diekstrak melalui Android backup.
 - **Provider diakses melalui izin.** `ShizukuProvider` dikunci di balik `INTERACT_ACROSS_USERS_FULL`. Ini adalah kebutuhan Shizuku, bukan kesalahan pengabaian: `ShizukuProvider.call()` tidak melakukan pengecekan caller sendirinya, dan tanpa atribut ini, setiap aplikasi yang terinstall bisa mengambil binder Shizuku yang sedang hidup.

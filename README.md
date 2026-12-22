@@ -10,11 +10,11 @@
 [![Release](https://img.shields.io/github/v/release/B3rr7/WuWa-Config-Android?label=Download&color=purple)](https://github.com/B3rr7/WuWa-Config-Android/releases)
 [![Stars](https://img.shields.io/github/stars/B3rr7/WuWa-Config-Android?style=flat&logo=github)](https://github.com/B3rr7/WuWa-Config-Android/stargazers)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-4CAF50)](https://github.com/B3rr7/WuWa-Config-Android)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License](https://img.shields.io/badge/source%20license-MIT-blue)](LICENSE)
 
-Wuwa config A free, open-source Android toolkit that generates, optimizes and deploys
+WuWaConfig is a free, open-source Android toolkit that generates, optimizes and deploys
 Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 
 [Features](#features) · [Quick start](#quick-start) · [Backends](#backends) · [Presets](#presets) · [Build](#building-from-source) · [Architecture](#architecture)
@@ -56,7 +56,7 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 - **8 quality presets** — `potato` → `cinematic`, each on its own detail rank. Every tier
   actually differs in screen percentage, shadow resolution, SSR, mip bias, streaming
   multiplier, view distance, foliage LOD, LOD bias and grass culling.
-- **CVar database** — 5,405 engine CVars plus 735 monitored keys. Redundant, unknown and
+- **CVar database** — 5,472 engine CVars plus 735 monitored keys. Redundant, unknown and
   platform-dead CVars are commented out with a `; [CVarDB] <reason>` marker. A restricted
   mode strips 31 CVars known to destabilise this build.
 - **Engine generation detection** — reads the `++UE4+…` / `++UE5+…` banner out of
@@ -216,7 +216,7 @@ The full option surface is documented in
 ## Building from source
 
 **Requirements:** JDK 17, Android SDK with **platform 37** installed. Gradle itself is
-provided by the wrapper (9.6.0).
+provided by the wrapper (9.8.1).
 
 ```bash
 git clone https://github.com/B3rr7/WuWa-Config-Android.git
@@ -224,7 +224,7 @@ cd WuWa-Config-Android
 
 ./gradlew ktlintCheck        # style gate (CI enforces this)
 ./gradlew lint               # Android Lint
-./gradlew testDebugUnitTest  # 66 test classes, 988 tests
+./gradlew testDebugUnitTest  # 75 test classes, 1,091 tests
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/WuWaConfig-debug.apk
 ```
 
@@ -258,17 +258,17 @@ other way around.
 
 | Area | Choice |
 |---|---|
-| Language | Kotlin 2.2.20, JDK 17, AGP 9.4.0, KSP 2.3.12 |
-| UI | Jetpack Compose, Material 3, BOM 2026.04.01 |
+| Language | Kotlin 2.4.21, JDK 17, AGP 9.4.1, KSP 2.3.12 |
+| UI | Jetpack Compose, Material 3, BOM 2026.09.00 |
 | Navigation | Navigation 3 (`navigation3-runtime` / `-ui` 1.1.7), type-safe `@Serializable` route keys |
 | Architecture | MVVM — 11 `AndroidViewModel`s + `StateFlow`, service-locator `Application` |
 | Async | kotlinx-coroutines 1.11.0 |
-| Media | Coil 3.3.0, Media3 ExoPlayer 1.7.1 |
+| Media | Coil 3.6.3, Media3 ExoPlayer 1.11.1 |
 | Security | Platform `AndroidKeyStore` (AES-256-GCM), Shizuku UserService, DocumentFile |
-| Serialization | Gson 2.13.2, kotlinx-serialization (nav keys) |
-| Agents | `androidx.appfunctions` 1.0.0-alpha11 |
+| Serialization | Gson 2.14.0, kotlinx-serialization (nav keys) |
+| Agents | `androidx.appfunctions` 1.0.0-alpha13 |
 | SDK | min 26 · target 36 · compile 37 |
-| Quality | ktlint 12.1.0 · Android Lint · JUnit 4.13.2 · Mockito 5.11.0 |
+| Quality | ktlint CLI 1.0.1 (plugin 14.2.0) · Android Lint · JUnit 4.13.2 · Mockito 5.24.0 |
 
 ---
 
@@ -280,7 +280,7 @@ WuWaConfigApp (Application)  — service locator, no DI framework
 │                   ├── ShizukuBackend  ShellUserService Binder IPC, script-file fallback
 │                   ├── RootBackend     su -c
 │                   └── SafBackend      DocumentFile, persistable tree URI
-├── CvarDatabase    5,405 CVars, async-loaded from assets
+├── CvarDatabase    5,472 CVars, async-loaded from assets
 ├── ConfigGenerator 8 presets → 5 INIs
 └── LogRepository   ring buffer, 1 000 entries
 
@@ -291,7 +291,7 @@ MainActivity — single Activity, Navigation 3
 ```
 
 <details>
-<summary><b>Package map — 122 Kotlin source files</b></summary>
+<summary><b>Package map — 132 Kotlin source files</b></summary>
 
 ```
 app/src/main/java/com/wuwaconfig/app/
@@ -320,8 +320,8 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── ConfigManager.kt          facade over BackupStore / ProfileExtractor / HashMonitor
 │   ├── TuningProfile.kt          externalised tuning data (presets, paths, classifier patterns)
 │   ├── GameProfile.kt            externalised game knowledge (paths, log names, CVar lists, pity)
-│   ├── CvarDatabase.kt           5,405 CVars from assets, optimizeIniText rewriter
-│   ├── CvarCategorizer.kt        3-level prefix/substring matching → 19 categories
+│   ├── CvarDatabase.kt           5,472 CVars from assets, optimizeIniText rewriter
+│   ├── CvarCategorizer.kt        3-level prefix/substring matching → 18 categories
 │   ├── CvarOptimizer.kt          GPU-tier regex → tuned profile for the current device
 │   ├── CvarPlatformScope.kt      OS × API-level × engine-generation CVar applicability
 │   ├── ForbiddenCvars.kt         31 unstable CVars, stripped in restricted mode
@@ -349,9 +349,11 @@ app/src/main/java/com/wuwaconfig/app/
 │   └── ChipsetDetector.kt        Snapdragon / MediaTek / Exynos / Tensor identification
 │
 ├── data/                         theme engine persistence (the project's only DataStore)
+│   ├── ThemePersistence.kt       pure default and storage-key decisions for the theme
+│   └── ThemePreferencesRepository.kt  DataStore-backed ThemeConfig repository
 │
 ├── model/                        data classes, stores and the log buffer
-│   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (29 fields), GeneratedIni
+│   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (28 fields), GeneratedIni
 │   ├── GamePaths.kt              every on-device path the app touches, in one place
 │   ├── LogInfo.kt                device facts parsed out of the log banner
 │   ├── LogEntry.kt               LogLevel, LogEntry
@@ -366,7 +368,7 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── GachaRecord.kt            GachaPoolType (11 pools), GachaData, pity state
 │   ├── CalculatorModels.kt       CalculatorCharacter/Weapon/Result, MaterialGroup/Item
 │   ├── CacheTtl.kt               TTL helper shared by the cached stores
-│   └── VerificationReport.kt     CvarCategory (19), CvarDetail, VerificationReport
+│   └── VerificationReport.kt     CvarCategory (18), CvarDetail, VerificationReport
 │
 ├── nav/                          Navigation 3
 │   ├── Destinations.kt           16 @Serializable NavKey objects, ALL_DESTINATIONS, startDestination
@@ -395,12 +397,34 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── CalculatorViewModel.kt    material / progression calculator
 │   ├── CharacterViewModel.kt     Kuro passport login, character selection, builds
 │   ├── DeviceOps.kt              app-scoped mutex serializing every device-touching operation
-│   ├── components/Components.kt  GlassCard, GlassButton, GradientBackground, GlitchText, LogViewer
+│   ├── ModifyCountLabel.kt       per-file modification-count display states
+│   ├── anim/
+│   │   ├── AnimHelpers.kt        shared math/draw helpers for the Canvas sims
+│   │   ├── AnimTheme.kt          maps the active palette into the Canvas sims
+│   │   ├── BrainMapping.kt       LogInfo → extracted signal lines for the brain sim
+│   │   ├── BrainSim.kt           neuron-network sim engine
+│   │   ├── GeoLoading.kt         geometric deploy/pity/battle loading patterns
+│   │   ├── LoadAndReadAnimation.kt  load/read progress animation and profile handoff
+│   │   ├── LogBrainAnimation.kt  log scan → SmartBrain score overlay
+│   │   └── ProfileDataLoader.kt  player-profile extraction console
+│   ├── components/
+│   │   ├── Components.kt         GlassCard, GlassButton, GradientBackground, GlitchText, LogViewer
+│   │   ├── CancelledBanner.kt    cancelled-operation banner
+│   │   ├── GachaAvatar.kt        gacha character/weapon portraits via Coil
+│   │   ├── MaterialIcons.kt      material name → bundled icon
+│   │   ├── PortraitAssets.kt     calculator character/weapon portrait resolution
+│   │   └── RemoteImage.kt        Coil remote image with explicit loading/error states
 │   ├── theme/
-│   │   ├── Color.kt              single immutable neon palette behind one state holder
+│   │   ├── Color.kt              base backgrounds, NeonPalette, saturation helpers
+│   │   ├── ElementColor.kt       element name/id → accent colour
+│   │   ├── Motion.kt             shared navigation transitions
+│   │   ├── PaletteColors.kt      per-palette Material 3 + accent colour slots
+│   │   ├── ReducedMotion.kt      accessibility animation-scale check
 │   │   ├── Theme.kt              Material 3 schemes, edge-to-edge, dynamic colour
+│   │   ├── ThemeEnums.kt         UiStyle/ColorPalette enums persisted by name + shapes
+│   │   ├── ThemeTokens.kt        surface/edge modes and shape tokens
 │   │   └── Type.kt               Rajdhani, serif and monospace families + Typography
-│   └── screens/                  16 screens
+│   └── screens/                  17 screens + GachaStatsSection
 │       ├── SetupScreen.kt            onboarding
 │       ├── TermsScreen.kt            terms of use
 │       ├── UserGuideScreen.kt        local HTML guide in a WebView
@@ -417,7 +441,8 @@ app/src/main/java/com/wuwaconfig/app/
 │       ├── SettingsScreen.kt         preferences, theme, updates
 │       ├── ThemeSettingsScreen.kt    style × palette × mode picker
 │       ├── MyCharacterScreen.kt      Kuro character view: login, builds, gear
-│       └── CalculatorScreen.kt       material / progression calculator
+│       ├── CalculatorScreen.kt       material / progression calculator
+│       └── GachaStatsSection.kt      lifetime gacha stats section
 │
 ├── util/
 │   ├── LineDiff.kt           DiffLine/DiffResult, LineDiff.compute, Hashing.md5Of
@@ -429,7 +454,7 @@ app/src/main/java/com/wuwaconfig/app/
 │
 ├── update/UpdateManager.kt   GitHub release check; refuses an APK whose cert differs
 │
-└── assets/cvars/              libUE4_cvars.txt (5,405 active) + config_monitor_{cvars,values}.txt (735 each)
+└── assets/cvars/              libUE4_cvars.txt (5,472 active + 946 commented) + config_monitor_{cvars,values}.txt (735 each)
 ```
 
 </details>
@@ -482,8 +507,9 @@ adb shell cmd app_function execute-app-function \
 
 - **No telemetry.** No Firebase, Crashlytics or Sentry. The app never contacts a server
   you did not initiate a request to.
-- **Local-only network.** `network_security_config.xml` permits cleartext to
-  `127.0.0.1` / `localhost` only. Gacha history is broadcast in-process via
+- **No cleartext traffic.** `network_security_config.xml` has no cleartext
+  exemptions; every HTTP client uses HTTPS with platform-default trust, while ADB
+  uses a raw TCP socket. Gacha history is broadcast in-process via
   `LocalBroadcastManager`.
 - **Keys encrypted at rest.** ADB key material is written through an
   `AndroidKeyStore` AES-256-GCM key (`AdbKeyVault`). The deprecated
