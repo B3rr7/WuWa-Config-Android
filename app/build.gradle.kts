@@ -246,7 +246,14 @@ android {
 // from org.gradle.execution.plan to org.gradle.api.execution in Gradle 9.
 gradle.taskGraph.whenReady(
     org.gradle.api.Action<org.gradle.api.execution.TaskExecutionGraph> {
-        val releaseRequested = allTasks.any { it.name.contains("Release", ignoreCase = true) }
+        val releaseRequested =
+            allTasks.any { task ->
+                // ktlint plugin 14 registers tasks like
+                // runKtlintCheckOverReleaseSourceSet; those lint source sets,
+                // they do not build or sign a release artifact.
+                task.name.contains("Release", ignoreCase = true) &&
+                    !task.name.contains("ktlint", ignoreCase = true)
+            }
         if (releaseRequested && !hasReleaseSigningMaterial) {
             throw GradleException(RELEASE_SIGNING_HELP)
         }
