@@ -170,11 +170,14 @@ class MainActivity : ComponentActivity() {
                             AndroidSettings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                             android.net.Uri.parse("package:$packageName"),
                         )
-                    if (intent.resolveActivity(packageManager) == null) return@collect
+                    // Do NOT gate this on resolveActivity(): on API 30+ the Settings
+                    // package is filtered unless declared in <queries>, and a false
+                    // null left the user with no screen and no retry. Start directly
+                    // and surface a launch failure through the ViewModel.
                     try {
                         installPermissionLauncher.launch(intent)
                     } catch (_: Exception) {
-                        // Some ROMs throw despite resolveActivity() succeeding.
+                        settingsViewModel.onInstallPermissionLaunchFailed()
                     }
                 }
             }
@@ -278,10 +281,11 @@ class MainActivity : ComponentActivity() {
                 // and is needed here for exactly two intent actions.
                 val intent = Intent(AndroidSettings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
                 intent.data = android.net.Uri.parse("package:$packageName")
-                // Kiosk / stripped / some Chinese ROMs may ship no Settings
-                // handler for this action — fail silently instead of crashing
-                // with ActivityNotFoundException (same guard as UpdateManager).
-                if (intent.resolveActivity(packageManager) == null) return
+                // Kiosk / stripped / some Chinese ROMs may ship no Settings handler
+                // for this action — fail silently instead of crashing with
+                // ActivityNotFoundException. Do not pre-check resolveActivity():
+                // package visibility filters Settings on API 30+ unless declared
+                // in <queries>, which would skip the screen on every modern device.
                 try {
                     manageStorageLauncher.launch(intent)
                 } catch (_: Exception) {

@@ -34,15 +34,26 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Package visibility (API 30+). UpdateManager.openForInstall() calls
-         resolveActivity() on an ACTION_VIEW + package-archive intent; without
-         this element the system installer is invisible and the self-update flow
-         reports the misleading "No package installer found on device" on a
-         device that installs APKs perfectly well. -->
+    <!-- Package visibility (API 30+). com.android.settings is not
+         force-queryable, so without these entries resolveActivity() reports no
+         handler for the install-permission and all-files-access screens; the
+         old OTA permission check saw that null and refused to open the grant
+         screen. The launch paths now start Settings directly, but the queries
+         keep availability checks honest. Keep the package-archive intent too:
+         UpdateManager.openForInstall() also probes the system installer and must
+         not regress to "No package installer found on device". -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES" />
+            <data android:scheme="package" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" />
+            <data android:scheme="package" />
         </intent>
     </queries>
 

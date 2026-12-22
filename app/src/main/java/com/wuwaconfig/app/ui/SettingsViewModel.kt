@@ -1,9 +1,6 @@
 package com.wuwaconfig.app.ui
 
 import android.app.Application
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wuwaconfig.app.BuildConfig
@@ -232,19 +229,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             if (message == UpdateManager.NEEDS_INSTALL_PERMISSION) {
                 // Route to the per-app "allow from this source" screen rather than
                 // surfacing the internal marker as user-facing error text.
-                val intent =
-                    Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:${context.packageName}"),
-                    )
-                // Kiosk / stripped / some Chinese ROMs may ship no Settings handler for
-                // this action — fail with a clear message instead of crashing on
-                // ActivityNotFoundException (same guard as UpdateManager).
-                if (intent.resolveActivity(context.packageManager) == null) {
-                    _updateState.value =
-                        UpdateState.Error("This device has no screen for granting install permission")
-                    return@onFailure
-                }
                 pendingInstall = ready
                 _updateState.value =
                     UpdateState.Error("Grant permission to install apps, then tap Install again")
@@ -253,5 +237,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 _updateState.value = UpdateState.Error(message ?: "Could not open installer")
             }
         }
+    }
+
+    /** Called by MainActivity when the install-permission Settings screen could not launch. */
+    fun onInstallPermissionLaunchFailed() {
+        pendingInstall = null
+        _updateState.value = UpdateState.Error("Could not open the install permission screen")
     }
 }
