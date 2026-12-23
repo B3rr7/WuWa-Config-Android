@@ -7,9 +7,10 @@ The wiki keeps a full-body illustration for each released Resonator under the
 file name "<Name> Full Sprite.png".  The website copies those into `site/mall/`
 as `<Name>_Full_Sprite.webp`, downscaled to 1000px wide, and lists them in
 `site/mall/sprites.json` so the home page slideshow picks up new characters
-without a manual HTML edit.  The scheduled workflow runs this script after the
-calculator refresh, so a newly published sprite reaches GitHub Pages on the next
-run with no app or site release.
+without a manual HTML edit.  Entries are ordered newest first by the wiki's
+release date, so new characters load before older ones.  The scheduled workflow
+runs this script after the calculator refresh, so a newly published sprite
+reaches GitHub Pages on the next run with no app or site release.
 
 Idempotent: existing files are skipped unless --force is passed.  The manifest is
 rewritten only when its contents change.
@@ -23,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -36,6 +38,7 @@ API = "https://wutheringwaves.wiki.gg/api.php"
 USER_AGENT = "WuWaConfig-site-sprite-downloader/1.0 (on-device config tool)"
 OUTPUT_DIR = Path("site/mall")
 MANIFEST = OUTPUT_DIR / "sprites.json"
+SITE_INDEX = Path("site/index.html")
 
 MAX_WIDTH = 1000
 WEBP_QUALITY = 82
@@ -47,7 +50,11 @@ SPRITE_SUFFIX = "_Full_Sprite.webp"
 
 ELEMENTS = {"aero", "electro", "fusion", "glacio", "havoc", "spectro"}
 ATTRIBUTE_RE = re.compile(r"\|\s*attribute\s*=\s*([^\n|]+)", re.IGNORECASE)
+RELEASE_DATE_RE = re.compile(r"\|\s*releaseDate\s*=\s*([^\n|]+)", re.IGNORECASE)
 FILENAME_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
+PRELOAD_RE = re.compile(
+    r'(<link as="image" fetchpriority="high" href=")mall/[^"]+(" onerror="this\.remove\(\)" rel="preload"/>)'
+)
 
 
 def api(params: dict) -> dict:
@@ -103,9 +110,9 @@ def image_urls(file_names: list[str]) -> dict[str, str]:
     return urls
 
 
-def page_attributes(titles: list[str]) -> dict[str, str]:
-    """Map resonator page title -> lowered attribute (element) from its infobox."""
-    attributes: dict[str, str] = {}
+def page_metadata(titles: list[str]) -> dict[str, dict[str, str]]:
+    """Map resonator page title -> element and ISO release date from its infobox."""
+    metadata: dict[str, dict[str, str]] = {}
     pending = list(titles)
     while pending:
         batch, pending = pending[:BATCH], pending[BATCH:]
@@ -123,13 +130,23 @@ def page_attributes(titles: list[str]) -> dict[str, str]:
             if not revisions:
                 continue
             content = revisions[0].get("slots", {}).get("main", {}).get("content", "")
-            match = ATTRIBUTE_RE.search(content)
-            if match:
-                attribute = match.group(1).strip().lower()
-                if attribute in ELEMENTS:
-                    attributes[page["title"]] = attribute
+            meta: dict[str, str] = {}
+            attribute = ATTRIBUTE_RE.search(content)
+            if attribute:
+                element = attribute.group(1).strip().lower()
+                if element in ELEMENTS:
+                    meta["el"] = element
+            released = RELEASE_DATE_RE.search(content)
+            if released:
+                raw_date = released.group(1).strip()
+                try:
+                    meta["releaseDate"] = datetime.date.fromisoformat(raw_date).isoformat()
+                except ValueError:
+                    pass
+            if meta:
+                metadata[page["title"]] = meta
         time.sleep(0.2)
-    return attributes
+    return metadata
 
 
 def site_filename(name: str) -> str:
@@ -182,11 +199,32 @@ def load_existing_manifest() -> dict[str, dict]:
 
 
 def sorted_entries(entries: list[dict]) -> list[dict]:
-    """Keep Hsin first (the preloaded hero sprite), then sort by name."""
-    return sorted(
-        entries,
-        key=lambda entry: (entry.get("name") != "Hsin", str(entry.get("name", "")).casefold()),
-    )
+    """Newest characters first (wiki release date descending), then by name.
+
+    The slideshow probes lazily in list order, so putting new releases at the
+    front means they load and appear first after a wiki update, while older
+    characters follow.
+    """
+
+    def sort_key(entry: dict) -> tuple[int, str]:
+        raw = str(entry.get("releaseDate") or "")
+        try:
+            ordinal = datetime.date.fromisoformat(raw).toordinal()
+        except ValueError:
+            ordinal = 0
+        return (-ordinal, str(entry.get("name", "")).casefold())
+
+    return sorted(entries, key=sort_key)
+
+
+def updated_index_html(
+    html: str,
+    first_img: str | None,
+) -> str:
+    """Point the preload hint at the first manifest sprite."""
+    if not first_img:
+        return html
+    return PRELOAD_RE.sub(lambda match: f"{match.group(1)}{first_img}{match.group(2)}", html, count=1)
 
 
 def main() -> int:
@@ -212,9 +250,9 @@ def main() -> int:
     wanted = [SPRITE_TEMPLATE.format(name=name) for name in roster]
     try:
         urls = image_urls(wanted)
-        attributes = page_attributes(roster)
+        metadata = page_metadata(roster)
     except Exception as error:  # noqa: BLE001
-        print(f"Could not resolve sprite URLs or attributes: {error}", file=sys.stderr)
+        print(f"Could not resolve sprite URLs or metadata: {error}", file=sys.stderr)
         return 1
 
     # Normalize lookup keys: the API may return underscores in file titles.
@@ -251,12 +289,15 @@ def main() -> int:
 
         if destination.exists() or (args.check and url is not None):
             # In --check mode, include the entry a real run would download.
-            element = attributes.get(name, "spectro")
-            entries_by_img[f"mall/{destination.name}"] = {
+            meta = metadata.get(name, {})
+            entry = {
                 "img": f"mall/{destination.name}",
                 "name": name,
-                "el": element,
+                "el": meta.get("el", "spectro"),
             }
+            if meta.get("releaseDate"):
+                entry["releaseDate"] = meta["releaseDate"]
+            entries_by_img[f"mall/{destination.name}"] = entry
 
     entries = sorted_entries(list(entries_by_img.values()))
     manifest_text = json.dumps(entries, ensure_ascii=False, indent=2) + "\n"
@@ -265,12 +306,20 @@ def main() -> int:
     if manifest_changed and not args.check:
         MANIFEST.write_text(manifest_text, encoding="utf-8")
 
+    index_text = SITE_INDEX.read_text(encoding="utf-8") if SITE_INDEX.exists() else ""
+    first_img = entries[0]["img"] if entries else None
+    updated_index = updated_index_html(index_text, first_img)
+    preload_changed = updated_index != index_text
+    if preload_changed and not args.check:
+        SITE_INDEX.write_text(updated_index, encoding="utf-8")
+
     print()
     if args.check:
         print(f"Would download: {downloaded}  Already present: {skipped}")
     else:
         print(f"Downloaded: {downloaded}  Skipped: {skipped}  Failed: {failed}")
     print(f"Manifest: {'updated' if manifest_changed else 'unchanged'} ({len(entries)} sprites)")
+    print(f"Preload hint: {'updated' if preload_changed else 'unchanged'} ({first_img or 'none'})")
 
     if missing:
         print(f"No wiki sprite found for {len(missing)} entry/entries, e.g.:")

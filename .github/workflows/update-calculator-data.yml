@@ -64,7 +64,8 @@ jobs:
             tools/data/calculator_materials.json \
             app/src/main/assets/gacha_avatars \
             app/src/main/assets/material_icons \
-            site/mall
+            site/mall \
+            site/index.html
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
