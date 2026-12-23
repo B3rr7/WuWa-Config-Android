@@ -107,6 +107,13 @@ class GameProfileTest {
     }
 
     @Test
+    fun `runtime remote URLs match the compiled-in defaults`() {
+        val p = loadRealAsset()
+        assertEquals(GameProfile.DEFAULT_CALCULATOR_DATA_URL, p.calculatorDataUrl)
+        assertEquals(GameProfile.DEFAULT_REMOTE_ASSET_BASE_URL, p.remoteAssetBaseUrl)
+    }
+
+    @Test
     fun `gacha retention outlasts freshness`() {
         // Load-bearing, not a style assertion: if retention ever drops to or below
         // freshness the history file starts deleting itself again the moment it goes

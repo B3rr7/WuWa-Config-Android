@@ -23,6 +23,7 @@ import org.junit.Test
  */
 class GachaAvatarPortraitTest {
     private val official = "https://guide-res.aki-game.net/card.png"
+    private val repo = "https://raw.githubusercontent.com/B3rr7/WuWa-Config-Android/main/app/src/main/assets/gacha_avatars/hsin.webp"
 
     // ─────────── the fix: a bundled asset must survive an official URL ───────────
 
@@ -89,6 +90,33 @@ class GachaAvatarPortraitTest {
     @Test
     fun `the official url is used when the bundle has no file for the character`() {
         assertEquals(official, portraitModel(bundledAsset = null, officialUrl = official))
+    }
+
+    @Test
+    fun `the github raw fallback is used when the bundle has no file`() {
+        assertEquals(repo, portraitModel(bundledAsset = null, officialUrl = official, remoteUrl = repo))
+    }
+
+    @Test
+    fun `models are tried bundled then github raw then official art`() {
+        assertEquals(
+            listOf(
+                "file:///android_asset/gacha_avatars/hsin.webp",
+                repo,
+                official,
+            ),
+            portraitModels(bundledAsset = "hsin.webp", officialUrl = official, remoteUrl = repo),
+        )
+    }
+
+    @Test
+    fun `asset filenames match the downloader naming`() {
+        assertEquals("hsin.webp", GachaAvatar.assetFilename("Hsin", "Resonator"))
+        assertEquals("yuan_shi.webp", GachaAvatar.assetFilename("Yuan Shi", "Resonator"))
+        assertEquals(
+            "weapon_broadblade41.webp",
+            GachaAvatar.assetFilename("Weapon Broadblade41", "Weapon"),
+        )
     }
 
     @Test

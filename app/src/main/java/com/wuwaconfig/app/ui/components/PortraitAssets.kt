@@ -1,13 +1,17 @@
 package com.wuwaconfig.app.ui.components
 
 import android.content.Context
+import com.wuwaconfig.app.config.gameProfile
 
 /**
- * Resolves a calculator character/weapon name to a bundled portrait.
+ * Resolves a calculator character/weapon name to a portrait model.
  *
  * The portraits already ship for the gacha views, under `gacha_avatars/` with a
  * `.webp` extension (written by `tools/download_gacha_avatars.py`), so the
  * calculator reuses them instead of shipping a second copy of the same art.
+ * When a name is absent from the bundle, the resolver falls back to the GitHub
+ * raw copy published by the scheduled workflow; the caller shows the initial
+ * placeholder while that request is in flight or if it 404s.
  *
  * ## Why this exists instead of reusing [GachaAvatar.assetFile]
  *
@@ -21,13 +25,13 @@ import android.content.Context
  *
  * So this matches on [normalizeKey], which drops every non-alphanumeric character
  * on both sides. That makes spaces, apostrophes, `#`, `:` and `-` all irrelevant, so
- * `Daybreaker's Spine` and `daybreaker_s_spine` meet in the middle. Against the
- * shipped bundle this resolves 49/53 characters and 113/113 weapons; the four
+ * `Daybreaker's Spine` and `daybreaker_s_spine` meet in the middle. The four
  * `Rover-*` forms fall through to [ROVER_ALIASES], since the bundle carries a single
  * shared `rover.webp` for what the game treats as one character in four elemental
  * forms.
  *
- * As in [GachaAvatar], a miss is not an error — the caller draws a coloured initial.
+ * As in [GachaAvatar], a miss is not an error — the caller draws a coloured initial
+ * while a remote fallback is loading or if it is unavailable.
  */
 object PortraitAssets {
     private const val ASSET_DIR = "gacha_avatars"
@@ -46,12 +50,13 @@ object PortraitAssets {
     private var weapons: Map<String, String>? = null
 
     /**
-     * The asset URI for [name], or null when the bundle has no portrait for it.
+     * The local asset URI for [name], or the GitHub raw fallback URL when the
+     * bundle has no portrait for it.
      *
      * Listing `assets/` is a filesystem walk, so both indexes are cached after the
-     * first read. A failed listing yields empty maps, which degrades every row to
-     * an initial rather than throwing — the same failure contract as
-     * [GachaAvatar.availableAssets].
+     * first read. A failed listing yields empty maps, which still allows the
+     * remote fallback to resolve rather than throwing — the same failure contract
+     * as [GachaAvatar.availableAssets].
      */
     fun characterUri(
         context: Context,
@@ -78,7 +83,20 @@ object PortraitAssets {
             }.getOrDefault(emptyMap())
         val key = normalizeKey(name)
         val file = table[key] ?: ROVER_ALIASES[normalizeKey(name.substringBefore('-'))]
-        return file?.let { "$URI_PREFIX$ASSET_DIR/$it" }
+        if (file != null) return "$URI_PREFIX$ASSET_DIR/$file"
+        return RemoteAssetUrls.portrait(gameProfile().remoteAssetBaseUrl, remoteFilename(name, weapon))
+    }
+
+    /** The downloader's filename for [name], used when the bundle has no copy. */
+    internal fun remoteFilename(
+        name: String,
+        weapon: Boolean,
+    ): String {
+        if (!weapon) {
+            ROVER_ALIASES[normalizeKey(name.substringBefore('-'))]?.let { return it }
+        }
+        val slug = MaterialIcons.slug(name)
+        return if (weapon) "${WEAPON_PREFIX}$slug$EXTENSION" else "$slug$EXTENSION"
     }
 
     /** Lowercased alphanumerics only. See the class KDoc for why `#` must vanish. */

@@ -8,15 +8,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
+import com.wuwaconfig.app.config.gameProfile
 
 /** Scheme Coil resolves bundled assets through. */
 private const val ASSET_URI_PREFIX = "file:///android_asset/"
@@ -34,11 +40,12 @@ private const val ASSET_URI_PREFIX = "file:///android_asset/"
  * no per-character entry anywhere in the app. That derivation is the whole point:
  * the roster is data, not code.
  *
- * When a portrait is missing the grid shows a coloured initial instead. That is a
- * deliberate choice, not a placeholder: most rows on a global account are 3★
- * materials whose wiki file name does not match the name the gacha endpoint returns,
- * so they resolve to nothing, and a grid of broken-image icons would be worse than a
- * grid of distinct, legible initials.
+ * When a portrait is missing locally the GitHub raw fallback is tried, then the
+ * guide's official art when available. If none resolves, the grid shows a coloured
+ * initial instead: most rows on a global account are 3★ materials whose wiki file
+ * name does not match the name the gacha endpoint returns, so they resolve to
+ * nothing, and a grid of broken-image icons would be worse than a grid of distinct,
+ * legible initials.
  */
 object GachaAvatar {
     internal const val ASSET_DIR = "gacha_avatars"
@@ -103,59 +110,78 @@ object GachaAvatar {
         context: Context,
         name: String,
         resourceType: String,
-    ): String? {
+    ): String? = assetFilename(name, resourceType).takeIf { it in availableAssets(context) }
+
+    /**
+     * The filename the downloader would write for [name], whether or not this APK
+     * bundles it. Used to build the GitHub raw fallback URL.
+     */
+    internal fun assetFilename(
+        name: String,
+        resourceType: String,
+    ): String {
         val base = name.removePrefix("Weapon ").removePrefix("weapon ")
         val slug = base.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
-        val candidate =
-            if (resourceType.equals("Weapon", ignoreCase = true)) {
-                "weapon_$slug.webp"
-            } else {
-                "$slug.webp"
-            }
-        return candidate.takeIf { it in availableAssets(context) }
+        return if (resourceType.equals("Weapon", ignoreCase = true)) {
+            "weapon_$slug.webp"
+        } else {
+            "$slug.webp"
+        }
     }
+
+    /** GitHub raw fallback for [name], or null when remote asset loading is off. */
+    internal fun remoteAssetUrl(
+        baseUrl: String,
+        name: String,
+        resourceType: String,
+    ): String? = RemoteAssetUrls.portrait(baseUrl, assetFilename(name, resourceType))
 }
 
 /**
- * The model Coil should load, or null to draw the coloured initial instead.
+ * The Coil models to try, in order, or an empty list to draw the coloured initial.
  *
- * Deliberately NOT "official art first". `coil-network` is not a dependency — see
- * [com.wuwaconfig.app.util.LocalOnlyImage] for why — so Coil has no fetcher that can
- * resolve an `https` URL at all. Handing it one produced an `AsyncImage` that could
- * never resolve, and because the old code set the bundled asset to null whenever an
- * official URL existed, that turned into a *blank circle with no fallback*: every
- * character Kuro's guide had art for lost its portrait, while 181 bundled `.webp`
- * files sat unused. The KDoc claimed "a missing portrait never surfaces as a
- * broken-image icon or a failed request", which was false in exactly this case.
- *
- * So the bundled asset is preferred and the official URL is the fallback: the first
- * is always loadable, the second is *not* today and is filtered out by
- * [isCoilLoadable] before it reaches Coil — so a character the bundle does not
- * cover draws its coloured initial rather than an empty circle. If `coil-network`
- * is ever added, [isCoilLoadable] is the only thing that has to change.
+ * A bundled asset is always preferred: it loads instantly and works offline. When
+ * it is absent, the GitHub raw URL published by the scheduled workflow is next,
+ * then Kuro's official art (when the guide has it) as a final fallback. The
+ * composable walks this list on load errors, so a 404 for a not-yet-published
+ * asset does not strand the avatar on a broken image.
  *
  * Pure and Context-free so the ordering is unit-testable. Deriving the asset
  * filename needs a `Context` (it lists `assets/`), which under
  * `unitTests.isReturnDefaultValues = true` would silently return an empty list and
  * make every assertion pass for the wrong reason.
  */
+internal fun portraitModels(
+    bundledAsset: String?,
+    officialUrl: String?,
+    remoteUrl: String? = null,
+): List<String> =
+    listOfNotNull(
+        bundledAsset?.let { "$ASSET_URI_PREFIX${GachaAvatar.ASSET_DIR}/$it" },
+        remoteUrl,
+        officialUrl,
+    ).filter(::isCoilLoadable).distinct()
+
+/**
+ * The first model Coil should load, or null to draw the coloured initial.
+ *
+ * Kept as the single-model accessor for callers/tests that only need the winning
+ * source; the composable uses [portraitModels] so load failures can advance to
+ * the next source.
+ */
 internal fun portraitModel(
     bundledAsset: String?,
     officialUrl: String?,
-): String? = bundledAsset?.let { "$ASSET_URI_PREFIX${GachaAvatar.ASSET_DIR}/$it" } ?: officialUrl
+    remoteUrl: String? = null,
+): String? = portraitModels(bundledAsset, officialUrl, remoteUrl).firstOrNull()
 
 /**
- * Whether [model] is something Coil can actually resolve.
+ * Whether [model] is something Coil can resolve.
  *
- * `coil-network` is deliberately not a dependency, so the only models with a
- * registered fetcher are bundled `file:///android_asset/` ones. Handing
- * [AsyncImage] anything else produces an unresolvable load with no error
- * drawable — an empty circle — and because [GachaAvatar] only falls back to
- * `AvatarInitial` when the model is null, the initials are suppressed too.
- *
- * So the URL is not "wrong", it is unloadable: this is the predicate that keeps
- * it out of Coil until a fetcher exists. When `coil-network` lands, this is the
- * one place that changes.
+ * Bundled assets use the `file:///android_asset/` fetcher and remote art uses
+ * `coil-network-okhttp`. Anything else (for example a `content://` URI we have
+ * not opted into) is rejected so it cannot render an empty circle with the
+ * initial suppressed.
  */
 internal fun isCoilLoadable(model: String?): Boolean = model != null && (model.startsWith(ASSET_URI_PREFIX) || model.startsWith("https://") || model.startsWith("http://"))
 
@@ -179,19 +205,34 @@ fun GachaAvatar(
             if (allowRemote) GachaAvatar.officialArtFor(name, resourceType) else null
         }
     val bundled = remember(name, resourceType) { GachaAvatar.assetFile(context, name, resourceType) }
-    val model = remember(name, resourceType, bundled, official) { portraitModel(bundled, official) }
-    // Guard on loadability, not on null: a URL Coil has no fetcher for must fall
-    // back to the initial, not render an empty circle with the initials
-    // suppressed. See isCoilLoadable.
-    if (isCoilLoadable(model)) {
-        AsyncImage(
-            model = model,
-            contentDescription = name,
-            modifier = modifier.size(size).clip(CircleShape),
-        )
-    } else {
+    val remote =
+        remember(name, resourceType, allowRemote) {
+            if (allowRemote) {
+                GachaAvatar.remoteAssetUrl(gameProfile().remoteAssetBaseUrl, name, resourceType)
+            } else {
+                null
+            }
+        }
+    val models = remember(name, resourceType, bundled, remote, official) { portraitModels(bundled, official, remote) }
+    if (models.isEmpty()) {
         AvatarInitial(name, size)
+        return
     }
+    var attempt by remember(models) { mutableIntStateOf(0) }
+    val index = attempt.coerceIn(0, models.lastIndex)
+    SubcomposeAsyncImage(
+        model = models[index],
+        contentDescription = name,
+        modifier = modifier.size(size).clip(CircleShape),
+        contentScale = ContentScale.Crop,
+        loading = { AvatarInitial(name, size) },
+        error = {
+            if (index < models.lastIndex) {
+                LaunchedEffect(models, index) { attempt = index + 1 }
+            }
+            AvatarInitial(name, size)
+        },
+    )
 }
 
 /** The coloured-initial fallback. */

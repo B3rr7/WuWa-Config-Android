@@ -8,6 +8,9 @@ name: Update calculator data
 #
 # Also pulls any newly published portraits and material icons from the same
 # wiki, so the bundled asset directories stay in sync without a manual run.
+# Committed asset files are immediately available through the app's GitHub raw
+# fallback (remoteAssetBaseUrl), so newly added art can load without an APK
+# release; the next APK build bundles it for offline use.
 #
 # The schedule matches the app's 6h TTL: the wiki is scraped up to 4x a day, and
 # each app install re-checks on its own 6h cadence. The scripts no-op when the
@@ -17,6 +20,10 @@ on:
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: update-calculator-data
+  cancel-in-progress: false
 
 jobs:
   update:

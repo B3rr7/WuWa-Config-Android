@@ -1,15 +1,19 @@
 package com.wuwaconfig.app.ui.components
 
 import android.content.Context
+import com.wuwaconfig.app.config.gameProfile
 
 /**
- * Resolves an upgrade-material name to a bundled icon.
+ * Resolves an upgrade-material name to a bundled icon, or to the GitHub raw
+ * fallback when the bundle lacks it.
  *
  * The icons live in `material_icons/`, written by `tools/download_material_icons.py`
  * from the wiki's `Item <Name>.png` namespace. That script derives its list from
  * `assets/config/calculator_materials.json`, so it can only contain icons for
  * materials the calculator can actually name — which is the point: a category
- * crawl would pull hundreds of icons no screen ever shows.
+ * crawl would pull hundreds of icons no screen ever shows. Newly published icons
+ * are committed by the scheduled workflow and picked up from the raw fallback
+ * without an APK update; the caller shows a placeholder until then.
  *
  * ## Why the lookup is normalised rather than an exact filename
  *
@@ -19,8 +23,9 @@ import android.content.Context
  * already consistent with how [PortraitAssets] finds portraits — the same
  * join-between-two-spellings problem, solved once in each direction.
  *
- * A miss is not an error: the caller renders the quantity alone rather than an
- * empty box, so a partially-fetched bundle degrades instead of looking broken.
+ * A miss is not an error: the caller renders its placeholder rather than a broken
+ * image, so a partially-fetched bundle or a not-yet-published remote file degrades
+ * cleanly.
  */
 object MaterialIcons {
     private const val ASSET_DIR = "material_icons"
@@ -31,12 +36,13 @@ object MaterialIcons {
     private var cached: Set<String>? = null
 
     /**
-     * The asset URI for [name], or null when the bundle has no icon for it.
+     * The local asset URI for [name], or the GitHub raw fallback URL when the
+     * bundle has no icon for it.
      *
      * Listing `assets/` is a filesystem walk, so the filename set is cached after
-     * the first read. A failed listing yields an empty set, which hides every
-     * icon rather than throwing — the same failure contract as
-     * [GachaAvatar.availableAssets].
+     * the first read. A failed listing yields an empty set, which still allows the
+     * remote fallback to resolve rather than throwing — the same failure contract
+     * as [GachaAvatar.availableAssets].
      */
     fun uri(
         context: Context,
@@ -49,7 +55,8 @@ object MaterialIcons {
                 }.getOrDefault(emptySet()).also { cached = it }
             }
         val file = "${slug(name)}$EXTENSION"
-        return if (file in files) "$URI_PREFIX$ASSET_DIR/$file" else null
+        if (file in files) return "$URI_PREFIX$ASSET_DIR/$file"
+        return RemoteAssetUrls.materialIcon(gameProfile().remoteAssetBaseUrl, file)
     }
 
     /** The downloader's filename form: lowercase, non-alphanumeric runs to `_`. */

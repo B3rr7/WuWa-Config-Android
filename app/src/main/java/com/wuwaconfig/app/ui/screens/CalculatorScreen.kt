@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.wuwaconfig.app.config.MaterialCalculator
 import com.wuwaconfig.app.model.CalculatorCharacter
 import com.wuwaconfig.app.model.CalculatorResult
@@ -75,10 +75,11 @@ private fun rarityAccent(rarity: Int): Color =
 private fun formatQty(value: Int): String = "%,d".format(value)
 
 /**
- * A circular portrait that falls back to a rarity-coloured initial.
+ * A circular portrait with a rarity-coloured initial placeholder.
  *
- * The initial is the fallback rather than a placeholder: it stays legible at 36dp
- * and, per [PortraitAssets], a handful of entries genuinely have no bundled art.
+ * [PortraitAssets] returns a bundled asset when available and a GitHub raw URL
+ * otherwise. The initial stays visible while a remote image loads or when it
+ * does not exist yet, so a missing portrait never looks like a broken image.
  */
 @Composable
 private fun Portrait(
@@ -88,7 +89,7 @@ private fun Portrait(
     size: Dp,
 ) {
     val context = LocalContext.current
-    val uri =
+    val model =
         remember(name, weapon) {
             if (weapon) {
                 PortraitAssets.weaponUri(context, name)
@@ -105,21 +106,33 @@ private fun Portrait(
                 .background(accent.copy(alpha = 0.15f)),
         contentAlignment = Alignment.Center,
     ) {
-        if (uri != null) {
-            AsyncImage(
-                model = uri,
+        if (model != null) {
+            SubcomposeAsyncImage(
+                model = model,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
+                loading = { PortraitInitial(name, accent) },
+                error = { PortraitInitial(name, accent) },
             )
         } else {
-            Text(
-                name.firstOrNull()?.uppercase() ?: "?",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = accent,
-            )
+            PortraitInitial(name, accent)
         }
+    }
+}
+
+@Composable
+private fun PortraitInitial(
+    name: String,
+    accent: Color,
+) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            name.firstOrNull()?.uppercase() ?: "?",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = accent,
+        )
     }
 }
 
@@ -929,9 +942,10 @@ private fun MaterialGroupBlock(group: MaterialGroup) {
 /**
  * One material: icon, name, quantity.
  *
- * The icon is optional rather than a fixed slot — reserving width for it would
- * leave a permanent gap on any material the bundle lacks, which is worse than
- * the row simply starting further left.
+ * The icon slot always reserves its width and draws a faint placeholder behind
+ * the image. A bundled icon loads immediately; a missing one is fetched from the
+ * GitHub raw fallback, and a 404 simply leaves the placeholder in place instead
+ * of showing a broken image.
  */
 @Composable
 private fun MaterialRow(
@@ -944,15 +958,28 @@ private fun MaterialRow(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            AsyncImage(
-                model = icon,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)),
-                contentScale = ContentScale.Fit,
-            )
-            Spacer(Modifier.width(10.dp))
+        Box(
+            modifier =
+                Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.08f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (icon != null) {
+                SubcomposeAsyncImage(
+                    model = icon,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    loading = { MaterialIconPlaceholder() },
+                    error = { MaterialIconPlaceholder() },
+                )
+            } else {
+                MaterialIconPlaceholder()
+            }
         }
+        Spacer(Modifier.width(10.dp))
         Text(
             item.name,
             style = MaterialTheme.typography.bodySmall,
@@ -969,6 +996,16 @@ private fun MaterialRow(
             color = accent,
         )
     }
+}
+
+@Composable
+private fun MaterialIconPlaceholder() {
+    Icon(
+        Icons.Filled.Image,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
+        modifier = Modifier.size(16.dp),
+    )
 }
 
 @Preview(name = "Result Card — hero + groups")

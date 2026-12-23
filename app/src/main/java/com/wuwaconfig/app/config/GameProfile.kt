@@ -193,6 +193,16 @@ class GameProfile internal constructor(
      */
     val calculatorDataUrl: String get() = str(KEY_CALCULATOR_DATA_URL, DEFAULT_CALCULATOR_DATA_URL)
 
+    /**
+     * Base URL of the `assets/` tree published by the scheduled GitHub Action,
+     * used as the runtime fallback for portraits and material icons that are not
+     * present in the APK bundle. Coil caches successful downloads; a missing
+     * file leaves the UI placeholder in place.
+     *
+     * Empty means "bundled assets only": no remote image requests are made.
+     */
+    val remoteAssetBaseUrl: String get() = str(KEY_REMOTE_ASSET_BASE_URL, DEFAULT_REMOTE_ASSET_BASE_URL)
+
     companion object {
         private const val ASSET_PATH = "config/game_profile.properties"
 
@@ -233,6 +243,7 @@ class GameProfile internal constructor(
         private const val KEY_UE5_ONLY_CVARS = "ue5OnlyCvars"
         private const val KEY_ENGINE_KEYWORDS = "engineKeywords"
         private const val KEY_CALCULATOR_DATA_URL = "calculatorDataUrl"
+        private const val KEY_REMOTE_ASSET_BASE_URL = "remoteAssetBaseUrl"
 
         // ── compiled-in defaults: the values this app shipped with. Every one of
         // these is also the value the corresponding asset key must contain, so a
@@ -363,11 +374,19 @@ class GameProfile internal constructor(
          * regenerates from the wiki and commits to `tools/data/`. Served for free
          * over HTTPS by `raw.githubusercontent.com`.
          *
-         * This is the one URL the app fetches at runtime. It is stable config (like
-         * the gacha hosts), not data — the *contents* auto-update, the URL does not.
+         * It is stable config (like the gacha hosts), not data — the *contents*
+         * auto-update, the URL does not.
          */
         const val DEFAULT_CALCULATOR_DATA_URL =
             "https://raw.githubusercontent.com/B3rr7/WuWa-Config-Android/main/tools/data/calculator_materials.json"
+
+        /**
+         * The published `assets/` tree, used to fetch newly added portraits and
+         * material icons that are not yet in the installed APK. The scheduled
+         * workflow commits those files under `app/src/main/assets/`.
+         */
+        const val DEFAULT_REMOTE_ASSET_BASE_URL =
+            "https://raw.githubusercontent.com/B3rr7/WuWa-Config-Android/main/app/src/main/assets"
 
         @Volatile
         private var instance: GameProfile? = null

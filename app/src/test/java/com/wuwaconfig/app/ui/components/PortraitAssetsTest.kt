@@ -85,4 +85,17 @@ class PortraitAssetsTest {
     fun `an empty directory yields an empty index`() {
         assertEquals(emptyMap<String, String>(), PortraitAssets.buildIndex(emptyList(), weapon = false))
     }
+
+    @Test
+    fun `remote filenames follow the downloader slug rules`() {
+        assertEquals("lily.webp", PortraitAssets.remoteFilename("Lily", weapon = false))
+        assertEquals("nightmare_s_desire.webp", PortraitAssets.remoteFilename("Nightmare's Desire", weapon = false))
+        assertEquals("weapon_nightmare_s_desire.webp", PortraitAssets.remoteFilename("Nightmare's Desire", weapon = true))
+    }
+
+    @Test
+    fun `rover forms reuse the shared rover portrait filename`() {
+        assertEquals("rover.webp", PortraitAssets.remoteFilename("Rover-Aero", weapon = false))
+        assertEquals("rover.webp", PortraitAssets.remoteFilename("Rover-Spectro", weapon = false))
+    }
 }

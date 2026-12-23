@@ -43,4 +43,13 @@ class MaterialIconsTest {
         assertEquals("gauntlets_21d", MaterialIcons.slug("Gauntlets#21D"))
         assertEquals("rectifier_25", MaterialIcons.slug("Rectifier #25"))
     }
+
+    @Test
+    fun `remote material icon urls use the same slug`() {
+        val base = "https://example.test/assets"
+        assertEquals(
+            "$base/material_icons/loong_s_pearl.webp",
+            RemoteAssetUrls.materialIcon(base, "${MaterialIcons.slug("Loong's Pearl")}.webp"),
+        )
+    }
 }
