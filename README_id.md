@@ -1,189 +1,191 @@
 <!-- prettier-ignore -->
-
 <div align="center">
 
 <img src="site/app_icon.png" width="120" alt="WuWaConfig logo">
 
 # WuWaConfig
 
-**Pandai FPS · Tune Grafis · Analisis Perangkat · Pantau Keberuntungan · Privasi**
+**Tingkatkan FPS · Atur grafis · Analisis perangkat · Pantau pity · Tetap privat**
 
-*Terjemahan dihasilkan oleh AI*
+*Terjemahan dibuat dengan bantuan AI — versi aslinya ada di [README.md](README.md).*
 
 [![Release](https://img.shields.io/github/v/release/B3rr7/WuWa-Config-Android?label=Download&color=purple)](https://github.com/B3rr7/WuWa-Config-Android/releases)
 [![Stars](https://img.shields.io/github/stars/B3rr7/WuWa-Config-Android?style=flat&logo=github)](https://github.com/B3rr7/WuWa-Config-Android/stargazers)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-4CAF50)](https://github.com/B3rr7/WuWa-Config-Android)
+[![License](https://img.shields.io/badge/source%20license-MIT-blue)](LICENSE)
 
-Bebas biaya, open-source Android toolkit yang menghasilkan, mengoptimalkan dan men-deploy
-konfigurasi Unreal Engine untuk Wuthering Waves — tanpa root, tanpa PC, tanpa telemetry.
+[English](README.md) · [Bahasa Indonesia](README_id.md) · [Tiếng Việt](README_vi.md)
 
-[Features](#features) · [Quick start](#quick-start) · [Backends](#backends) · [Presets](#presets) · [Build](#build) · [Architecture](#architecture)
+WuWaConfig adalah perangkat Android gratis dan sumber terbuka yang membuat, mengoptimalkan,
+dan menerapkan konfigurasi INI Unreal Engine untuk Wuthering Waves — tanpa root, tanpa PC,
+tanpa telemetri.
+
+[Fitur](#fitur) · [Mulai cepat](#mulai-cepat) · [Backend](#backend) · [Preset](#preset) · [Build](#membangun-dari-sumber) · [Arsitektur](#arsitektur)
 
 </div>
 
 ---
 
 > [!WARNING]
-> **Disclaimer** — WuWaConfig **tidak tergabung atau tidak didukung oleh Kuro Games atau Wuthering Waves**. Ini adalah alat dibuat oleh fan untuk tujuan pendidikan dan penelitian. Alat ini hanya mengedit file konfigurasi lokal: tidak ada code injection, tidak ada memory patching, dan tidak ada perubahan protokol jaringan. Memodifikasi file game masih tetap bisa di bawah Syarat Layanan (Terms of Service). **Gunakan dengan risiko sendiri.**
+> **Penafian** — WuWaConfig **tidak berafiliasi dengan maupun didukung oleh Kuro Games atau
+> Wuthering Waves**. Ini adalah alat buatan penggemar untuk tujuan edukasi dan riset.
+> Alat ini hanya menyunting berkas konfigurasi lokal: tanpa injeksi kode, tanpa patching
+> memori, tanpa perubahan protokol jaringan. Memodifikasi berkas game tetap bisa melanggar
+> Ketentuan Layanan game. **Gunakan dengan risiko Anda sendiri.**
 
 > [!IMPORTANT]
-> **Aset game bukan berlisensi MIT.** Lisensi MIT hanya mencakup kode sumber dan dokumentasi asli WuWaConfig. Seni karakter, sprite, ikon, dan aset game Wuthering Waves lainnya yang dibundel di aplikasi atau situs (termasuk `app/src/main/assets/gacha_avatars/`, `app/src/main/assets/material_icons/`, `site/mall/`, dan citra di `site/screenshots/`) tetap milik Kuro Games dan pemegang hak masing-masing. Tidak ada klaim kepemilikan atau lisensi; lihat [NOTICE](NOTICE).
+> **Aset game tidak berlisensi MIT.** Lisensi MIT hanya mencakup kode sumber dan dokumentasi
+> asli WuWaConfig. Seni karakter, sprite, ikon, dan aset game Wuthering Waves lain yang
+> dibundel bersama aplikasi atau situs (termasuk `app/src/main/assets/gacha_avatars/`,
+> `app/src/main/assets/material_icons/`, `site/mall/`, dan citra di `site/screenshots/`)
+> tetap milik Kuro Games dan pemegang haknya masing-masing. Tidak ada klaim kepemilikan atau
+> lisensi; lihat [NOTICE](NOTICE).
 
 > [!NOTE]
-> **Hanya Android 8.0 (API 26) dan versi baru.** Tidak ada build iOS, dan tidak diperlukan PC, Mac, atau Linux — aplikasi menerapkan protokol ADB sendiri.
+> **Hanya Android 8.0 (API 26) ke atas.** Tidak ada build iOS, dan tidak perlu PC, Mac, atau
+> Linux — aplikasi ini mengimplementasikan protokol kabel ADB sendiri.
 
 ---
 
-## Features
+## Fitur
 
-- **Config generator** — menulis 5 file INI (`Engine.ini`, `Scalability.ini`, `GameUserSettings.ini`, `DeviceProfiles.ini`, `Hardware.ini`) disesuaikan untuk chipset Anda di Snapdragon, Dimensity, Exynos, dan Tensor. Menetapkan `FullscreenMode=0` untuk menghindari bug viewport windowed Android.
-- **SmartBrain device scoring** — skor 0–100 yang diderivasi dari GPU tier, RAM, resolusi, support Vulkan, perilaku termal, dan frame drops tercatat, dipetakan ke preset yang direkomendasikan.
-- **8 quality presets** — `potato` → `cinematic`, setiap tingkat memiliki rank detail sendiri. Setiap tier sebenarnya berbeda dalam screen percentage, shadow resolution, SSR, mip bias, streaming multiplier, view distance, foliage LOD, LOD bias, dan grass culling.
-- **CVar database** — 5,472 CVar engine plus 735 kunci yang diawasi. CVar redundant, tidak dikenal, dan mati platform dikomentari dengan marker `; [CVarDB] <reason>`. Mode terbatas strips 31 CVar yang diketahui membuat aplikasi tidak stabil.
-- **Engine generation detection** — membaca banner `++UE4+…` / `++UE5+…` dari `Client.log` dan menekan CVar hanya untuk UE5 yang tidak aktif pada build UE4.
-- **Gacha pity tracker** — semua 11 pool convene, tanpa batas pencatatan, dengan state guaranteed/50-50 per banner dan prediksi 5★ selanjutnya.
-- **Battle stats & player profile** — mendekripsi dan menganalisis `Client.log` untuk figur combate, dodge, gerak, dan echo-skill, serta UID baca-saja, server, dan tower.
-- **Character build guide** — login passport Kuro, pilihan akun dalam game, pemilihan karakter, dan build per karakter (peralatan terpasang plus rekomendasi resmi dari Kuro).
-- **Material calculator** — biaya progres karakter dan senjata (level, ascension, dan level keterampilan) dari tabel pengambilan wiki, dengan total "Shell Credit".
-- **Backup, restore & hash monitor** — backup otomatis sebelum menulis, snapshot MD5/reconcile untuk bertahan saat game menimpa file, dan pulih satu sentuh.
-- **INI editor & log viewer** — editor monospace dengan line diff, pencarian, dan verifikasi hash sebelum deploy; tampilan log berwarna dengan rotasi 5 MB.
-- **System agent surface** — 13 [AppFunctions](#appfunctions) hanya baca sehingga asisten di perangkat bisa meminta preset, menganalisis log, dan membaca riwayat deploy.
+- **Generator konfigurasi** — menulis lima berkas INI (`Engine.ini`, `Scalability.ini`,
+  `GameUserSettings.ini`, `DeviceProfiles.ini`, dan `Hardware.ini` bila opsinya aktif) yang
+  disetel untuk chipset Anda di Snapdragon, Dimensity, Exynos, dan Tensor. Menetapkan
+  `FullscreenMode=0` untuk menghindari bug viewport mode jendela Android.
+- **Penilaian perangkat SmartBrain** — skor 0–100 dari tier GPU, RAM, resolusi, dukungan
+  Vulkan, perilaku termal, dan frame drop yang tercatat, lalu dipetakan ke preset yang
+  direkomendasikan.
+- **8 preset kualitas** — `potato` → `cinematic`, masing-masing pada peringkat detail
+  sendiri. Setiap tier benar-benar berbeda dalam screen percentage, resolusi shadow, SSR,
+  mip bias, pengali streaming, view distance, LOD foliage, LOD bias, dan grass culling.
+- **Basis data CVar** — 5.472 CVar engine ditambah 735 kunci termonitor. CVar yang berlebih,
+  tidak dikenal, atau tidak berlaku di platform diberi komentar `; [CVarDB] <alasan>`. Mode
+  terbatas membuang 31 CVar yang diketahui membuat build ini tidak stabil.
+- **Deteksi generasi engine** — membaca banner `++UE4+…` / `++UE5+…` dari `Client.log` dan
+  menonaktifkan CVar khusus UE5 yang tidak berefek pada build UE4.
+- **Pelacak pity gacha** — seluruh 11 pool convene, tanpa batas jumlah pull yang dilacak,
+  dengan status guaranteed/50-50 per banner dan prediksi 5★ berikutnya.
+- **Statistik pertarungan & profil pemain** — mendekripsi dan mengurai `Client.log` untuk
+  angka pertarungan, dodge, pergerakan, dan echo-skill, plus UID, server, dan tower yang
+  hanya bisa dibaca.
+- **Panduan build karakter** — login passport Kuro, pilihan akun dalam game, pemilihan
+  karakter, dan build per karakter (gear terpasang plus rekomendasi resmi) dari API panduan
+  milik Kuro sendiri.
+- **Kalkulator material** — biaya progresi karakter dan senjata (level, ascension, dan level
+  skill) dari tabel rujukan bersumber wiki, dengan total "Shell Credit".
+- **Backup, restore & pemantau hash** — backup otomatis sebelum menulis, snapshot dan
+  rekonsiliasi MD5 untuk bertahan saat game menulis ulang berkas di bawah Anda, dan
+  pemulihan sekali sentuh.
+- **Editor INI & penampil log** — editor monospace dengan diff baris, pencarian, dan
+  verifikasi hash sebelum deploy; tampilan log berwarna dengan rotasi 5 MB.
+- **Permukaan agen sistem** — 13 [AppFunctions](#appfunctions) hanya-baca sehingga asisten
+  di perangkat dapat menanyakan preset, menganalisis log, dan membaca riwayat deploy.
 
 <p align="center">
-  <img src="site/screenshots/screen-01.webp?v=1.1.7" width="180" alt="Halaman utama dengan status koneksi backend dan opsi cepat">
-  <img src="site/screenshots/screen-02.webp?v=1.1.7" width="180" alt="Config generator dengan SmartBrain score dan pemilihan preset">
-  <img src="site/screenshots/screen-03.webp?v=1.1.7" width="180" alt="Gacha pity tracker dengan riwayat pull dan breakdown rarity">
-  <img src="site/screenshots/screen-04.webp?v=1.1.7" width="180" alt="Player profile dengan level akun, progres season, dan info perangkat">
-  <img src="site/screenshots/screen-05.webp?v=1.1.7" width="180" alt="Battle stats analyzer dengan kartu combat dan eksplorasi">
-  <img src="site/screenshots/screen-06.webp?v=1.1.7" width="180" alt="Layar tampilan Appearance dengan UI Style Engine dan palette warna">
-  <img src="site/screenshots/screen-07.webp?v=1.1.7" width="180" alt="Karakter dengan roster Kuro yang disinkronisasi, senjata, dan resonance">
+  <img src="site/screenshots/screen-01.webp?v=1.1.8" width="180" alt="Layar utama dengan status koneksi backend dan aksi cepat">
+  <img src="site/screenshots/screen-02.webp?v=1.1.8" width="180" alt="Generator konfigurasi dengan skor SmartBrain dan pemilihan preset">
+  <img src="site/screenshots/screen-03.webp?v=1.1.8" width="180" alt="Pelacak pity gacha dengan riwayat pull dan rincian kelangkaan">
+  <img src="site/screenshots/screen-04.webp?v=1.1.8" width="180" alt="Profil pemain dengan level akun, progres musim, dan info perangkat">
+  <img src="site/screenshots/screen-05.webp?v=1.1.8" width="180" alt="Analisis statistik pertarungan dengan kartu tempur dan eksplorasi">
+  <img src="site/screenshots/screen-06.webp?v=1.1.8" width="180" alt="Layar tampilan dengan UI Style Engine dan palet warna">
+  <img src="site/screenshots/screen-07.webp?v=1.1.8" width="180" alt="Karakter dengan roster tersinkron dari Kuro, senjata terpasang, dan resonance">
 </p>
 
 ---
 
-## Quick start
+## Mulai cepat
 
-1. Instal APK terbaru dari [Releases](https://github.com/B3rr7/WuWa-Config-Android/releases) (Android 8.0+; izinkan *Install unknown apps* jika diminta).
-2. Buka aplikasi, terima syarat, dan berikan izin penyimpanan yang diminta.
-3. Hubungkan dengan salah satu [backends](#backends) di bawah ini.
-4. Pergi ke **Config Generator** → review SmartBrain score → pilih preset → **Generate**.
-5. **Review & Tune** menampilkan diff terhadap file live. Edit apa saja yang Anda inginkan, lalu **Deploy**.
+1. Pasang APK terbaru dari [Releases](https://github.com/B3rr7/WuWa-Config-Android/releases)
+   (Android 8.0+; izinkan *Install unknown apps* bila diminta).
+2. Buka aplikasi, setujui ketentuan, dan berikan izin penyimpanan yang diminta.
+3. Sambungkan dengan salah satu [backend](#backend) di bawah.
+4. Buka **Config Generator** → tinjau skor SmartBrain → pilih preset → **Generate**.
+5. **Review & Tune** menampilkan diff terhadap berkas yang sedang aktif. Ubah apa pun yang
+   Anda mau, lalu **Deploy**.
 
 > [!TIP]
-> Selalu Deploy dengan game tertutup. Hash monitor akan meresonakan tulisan game, tetapi klien yang berjalan akan menimpa bagian dari apa yang Anda baru saja push.
+> Selalu lakukan deploy saat game ditutup. Pemantau hash merekonsiliasi tulisan yang dibuat
+> game ke direktori konfigurasi, tetapi klien yang sedang berjalan akan menimpa sebagian dari
+> yang baru saja Anda kirim.
 
 ---
 
-## Kata kunci sekcja
-
-### 🚀 fix lag
-
-| Gejala | Solusi |
-|---|---|
-| FPS di bawah target | Turunkan screen % ke 60–80%, shadow ke 0–2, periksa `r.FramePace.MaxFPS` |
-| Ponsel mengalami throttling | Atur `ReflectionEnvironment=0`, potong lampu dinamis dan volumetric fog, aktifkan auto-cooling |
-| GPU crash out of memory | Bayangkan `MaxResolution` 1024, anisotropy 4, `PoolSize` 512, tanpa paket texture HD |
-| Tekstur hilang atau rusak | Aktifkan `r.HZBOcclusion=1`, mip bias 0–1, tambah `PoolSize`, verifikasi DeviceProfiles |
-| Delay / tidak merata | Kurangi render scale jika bound CPU, nonaktifkan VSync, batas MaxFPS ke 60 atau 120 |
-| 120 FPS tidak bisa dibuka | Aktifkan toggle 120 FPS, verifikasi `r.FramePace.MaxFPS=120`, pasti thermal headroom |
-| H artefact post-process | Post-process 0–2, bloom 0–1, nonaktifkan auto-exposure, kurangi radial blur |
-| `Permission denied` saat Deploy | Gunakan fallback `run-as`, atau pindah ke **SAF** / **Root** |
-| Wireless debugging tidak terkoneksi | Same network dengan target, aktifkan kembali wireless debugging, cek firewall |
-| Shizuku ditolak di ROM China | Aktifkan *USB debugging (Security settings)*, re-authorize Shizuku |
-
-### 🎮 best settings
-
-| Chipset | Preset | Key CVars |
-|---|---|---|
-| **Snapdragon 8-series** | `high` atau `ultra` | `r.MipBias=0`, `r.Shadow.MaxResolution=2048`, `r.Streaming.InfiniteRadius=1` |
-| **Dimensity 8-series/9-series** | `balanced` atau `high` | `r.MipBias=0`, `r.Shadow.MaxResolution=1024`, `r.Streaming.InfiniteRadius=0` |
-| **Exynos 2200/9-series** | `performance` atau `balanced` | `r.MipBias=-1`, `r.Shadow.MaxResolution=1024`, `r.Streaming.Multiplier=2.0×` |
-| **Google Tensor** | `potato` atau `endurance` | `r.MipBias=3`, `r.Shadow.MaxResolution=128`, `r.Streaming.Multiplier=0.3×` |
-
-### ⚡ 120 FPS
-
-- Aktifkan **toggle 120 FPS unlock** di Config Generator
-- Periksa `r.FramePace.MaxFPS=120` muncul di `Engine.ini` yang dihasilkan
-- Pastikan thermal headroom — mempertahankan 120 FPS berkelanjutan membutuhkan sistem pendingin yang memadai
-- Di Snapdragon 8-series: gabung dengan preset `high`/`ultra` untuk hasil terbaik
-- Di Dimensity/Exynos: gunakan preset `balanced` dan turunkan shadow/resolution jika tidak stabil
-- Nonaktifkan VSync baik di aplikasi maupun pengaturan sistem untuk FPS maksimum
-
-### 📱 per-chipset
-
-| Chipset Family | Preset Disarankan | Screen % | Shadow Res | SSR | Streaming Mip Bias |
-|---|---|---|---|---|---|
-| **Snapdragon 8 Gen 3** | `ultra` | 100% | 4096 | 4 | -2 |
-| **Snapdragon 8 Gen 2** | `ultra` | 100% | 4096 | 4 | -2 |
-| **Snapdragon 888** | `high` | 100% | 2048 | 2 | 0 |
-| **Dimensity 9200** | `high` | 100% | 2048 | 2 | 0 |
-| **Dimensity 8200** | `balanced` | 80% | 1024 | 1 | 0 |
-| **Exynos 2200** | `performance` | 80% | 1024 | 2 | 0 |
-| **Exynos 980** | `endurance` | 60% | 128 | 0 | 3 |
-| **Google Tensor G3** | `potato` | 60% | 128 | 0 | 3 |
-| **MediaTek Dimensity 700** | `potato` | 60% | 128 | 0 | 3 |
-
----
-
-## Backends
+## Backend
 
 Aplikasi membaca dan menulis
 `Android/data/com.kurogame.wutheringwaves.global/files/UE4Game/Client/Client/Saved/Config/Android`.
 Pilih backend yang sesuai dengan perangkat Anda:
 
-| Backend | Shell | File push | Log reading | Config gen | Needs | Best for |
+| Backend | Shell | Push berkas | Baca log | Generate konfig | Syarat | Cocok untuk |
 |:--|:--:|:--:|:--:|:--:|:--|--|
-| **ADB** | Yes | Yes | Yes | Yes | Wireless debugging | Non-rooted, no PC |
-| **Shizuku** | Yes | Yes | Yes | Yes | Shizuku service | Non-rooted dengan Shizuku |
-| **Root** | Yes | Yes | Yes | Yes | `su` | Magisk / KernelSU / APatch |
-| **SAF** | No | Yes | Limited | No | Folder grant | Edit tangan sekali, tidak ada yang lain |
+| **ADB** | Ya | Ya | Ya | Ya | Wireless debugging | Tanpa root, tanpa PC |
+| **Shizuku** | Ya | Ya | Ya | Ya | Layanan Shizuku | Tanpa root, dengan Shizuku |
+| **Root** | Ya | Ya | Ya | Ya | `su` | Magisk / KernelSU / APatch |
+| **SAF** | Tidak | Ya | Terbatas | Tidak | Akses folder | Suntingan manual sekali jalan |
 
-### ADB — wireless debugging, tidak PC
+### ADB — wireless debugging, tanpa PC
 
-Protokol ADB wire diterapkan dalam-process (`adb/AdbProtocol.kt`, header 24-byte, RSA-2048 auth), sehingga tidak perlu `adb` binary dan tidak ada PC di dalam loop.
+Protokol kabel ADB diimplementasikan di dalam proses (`adb/AdbProtocol.kt`, header 24 byte,
+autentikasi RSA-2048), jadi tidak perlu binary `adb` dan tidak ada PC di dalam alurnya.
 
-1. Aktifkan **Wireless debugging** di Developer options.
-2. Tekan **Connect** — port scanner memindai 37 000–44 000 plus 5555.
-3. Terima prompt fingerprint RSA di perangkat.
+1. Aktifkan **Wireless debugging** di Opsi pengembang.
+2. Ketuk **Connect** — pemindai port menyapu 37 000–44 000 plus 5555.
+3. Setujui permintaan sidik jari RSA di perangkat.
 
-Jika Anda pun PC, jalur klasik tetap berkerja:
+Jika Anda punya PC, cara klasik tetap bisa dipakai:
 
 ```bash
 adb tcpip 5555
 adb connect 192.168.1.42:5555
-# cabut ketika selesai
+# matikan lagi setelah selesai
 adb disconnect 192.168.1.42:5555
 adb usb
 ```
 
 > [!IMPORTANT]
-> **Android 11+ dan ROM China (Xiaomi/HyperOS, vivo, OPPO)** menolak pengguna `shell` menulis ke `Android/data/`. `Permission denied` memicu retry otomatis `run-as`. Jika game tidak debuggable, retry tidak akan kerja — pindah ke **SAF** atau **Root**.
+> **Android 11+ dan ROM Tiongkok (Xiaomi/HyperOS, vivo, OPPO)** menolak penulisan oleh
+> pengguna `shell` ke `Android/data/`. `Permission denied` memicu percobaan ulang otomatis
+> melalui `run-as`. Jika game-nya tidak debuggable, percobaan itu tidak bisa berhasil —
+> beralihlah ke **SAF** atau **Root**.
 
-### Shizuku — Binder IPC
+### Shizuku — IPC Binder
 
-Instal [Shizuku](https://shizuku.rikka.app/), mulai layanan, lalu pilih **Shizuku → Permit → Connect**. Aplikasi berbicara dengan `ShellUserService` melalui UserService API Shizuku, dengan script-file fallback untuk payloads di atas 4096 karakter.
+Pasang [Shizuku](https://shizuku.rikka.app/), jalankan layanannya, lalu pilih
+**Shizuku → Permit → Connect**. Aplikasi berbicara dengan `ShellUserService` melalui
+UserService API milik Shizuku, dengan cadangan berkas skrip untuk payload di atas
+4096 karakter.
 
 > [!TIP]
-> Jika Shizuku melaporkan bind timeout, aktifkan **USB debugging (Security settings)** bersama-sama dengan USB debugging reguler dan re-authorize. Banyak ROM mempatch `makeApplicationInner()` Shizuku; `RomBackgroundSettings` di dalam-app memandu Anda melalui perbaikan.
+> Jika Shizuku melaporkan bind timeout, aktifkan **USB debugging (Security settings)**
+> bersama USB debugging biasa lalu otorisasi ulang. Beberapa ROM menambal
+> `makeApplicationInner()` milik Shizuku; `RomBackgroundSettings` di dalam aplikasi memandu
+> Anda melewati perbaikannya.
 
 ### Root — `su -c`
 
-Pilih **Root → Test Root**, terima permintaan, lalu **Connect**. Root adalah backend satu-satunya yang totaland reliable di dalam `Android/data/` pada Android 11+.
+Pilih **Root → Test Root**, setujui permintaannya, lalu **Connect**. Root adalah satu-satunya
+backend yang benar-benar andal di dalam `Android/data/` pada Android 11+.
 
 ### SAF — Storage Access Framework
 
-Pilih **SAF → Pick Dir** dan berikan hak aturannya pada tree game. Picker terbuka sebelumnya ditujukan ke `Android/data/com.kurogame.wutheringwaves.global`, yang Android 11+ menyembunyikan.
+Pilih **SAF → Pick Dir** dan berikan akses pohon folder game. Pemilih berkas terbuka langsung
+pada `Android/data/com.kurogame.wutheringwaves.global`, folder yang pada Android 11+ memang
+disembunyikan.
 
 > [!NOTE]
-> SAF hanya file-level — tidak ada shell. Membaca log dan config generator tidak ada dengan sengaja dirancang pada backend ini; ia ada untuk edit tangan langsung.
+> SAF hanya bekerja pada level berkas — tidak ada shell. Pembacaan log dan generator
+> konfigurasi memang tidak tersedia pada backend ini; backend ini ada untuk suntingan manual
+> yang dibuat langsung.
 
 ---
 
-## Presets
+## Preset
 
-Setiap preset berada di rank detail masing-masing, sehingga dua tier tidak pernah menghasilkan output yang sama.
+Setiap preset berada pada peringkat detailnya sendiri, sehingga tidak ada dua tier yang
+menghasilkan output identik.
 
 | Preset | Detail | Screen % | Shadow | Shadow res | SSR | Mip bias | Streaming | View dist | Foliage LOD | LOD bias | Grass cull |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -196,83 +198,94 @@ Setiap preset berada di rank detail masing-masing, sehingga dua tier tidak perna
 | **ultra** | 6 | 100% | 5 | 2 048 | 4 | −1 | 4.0× | 3.0 | 3.0 | −1 | 30 000 |
 | **cinematic** | 7 | 100% | 5 | 4 096 | 4 | −2 | 6.0× | 4.0 | 4.0 | −2 | 40 000 |
 
-**Toggles:** 120 FPS unlock, ultra-quality unlock, VSync, auto-cooling, forced Vulkan,
-HZB occlusion, per-feature disables (fog, chromatic aberration, outlines, motion blur,
-bloom, auto-exposure, SSR), `Hardware.ini` generation dari chipset terdeteksi, dan
+**Opsi:** unlock 120 FPS, unlock kualitas ultra, VSync, auto-cooling, Vulkan paksa,
+HZB occlusion, penonaktifan per fitur (kabut, chromatic aberration, outline, motion blur,
+bloom, auto-exposure, SSR), pembuatan `Hardware.ini` dari chipset yang terdeteksi, dan
 GameMode (Overworld / Tower of Adversity).
 
-Lantai opsi penuh ter dokumentasi di
-[docs/CONFIG-GENERATOR.md](docs/CONFIG-GENERATOR.md).
+Seluruh daftar opsi didokumentasikan di [docs/CONFIG-GENERATOR.md](docs/CONFIG-GENERATOR.md).
 
 ---
 
-## Troubleshooting
+## Pemecahan masalah
 
 | Gejala | Solusi |
 |---|---|
 | FPS di bawah target | Turunkan screen % ke 60–80%, shadow ke 0–2, periksa `r.FramePace.MaxFPS` |
-| Ponsel mengalami throttling | Atur `ReflectionEnvironment=0`, potong lampu dinamis dan volumetric fog, aktifkan auto-cooling |
-| GPU crash out of memory | Bayangkan `MaxResolution` 1024, anisotropy 4, `PoolSize` 512, tanpa paket texture HD |
-| Tekstur hilang atau rusak | Aktifkan `r.HZBOcclusion=1`, mip bias 0–1, tambah `PoolSize`, verifikasi DeviceProfiles |
-| Delay / tidak merata | Kurangi render scale jika bound CPU, nonaktifkan VSync, batas MaxFPS ke 60 atau 120 |
-| Exynos atau Mali kalah performa | Mulai satu tier di bawah equivalent Snapdragon; kurangi shadow dan streaming quality |
-| 120 FPS tidak bisa dibuka | Aktifkan toggle, verifikasi `r.FramePace.MaxFPS=120`, pasti thermal headroom |
-| H artefact post-process | Post-process 0–2, bloom 0–1, nonaktifkan auto-exposure, kurangi radial blur |
-| `Permission denied` saat Deploy | Gunakan fallback `run-as`, atau pindah ke **SAF** / **Root** |
-| Wireless debugging tidak terkoneksi | Same network dengan target, aktifkan kembali wireless debugging, cek firewall |
-| Shizuku ditolak di ROM China | Aktifkan *USB debugging (Security settings)*, re-authorize Shizuku |
+| Ponsel tersendat karena throttling | Setel `ReflectionEnvironment=0`, kurangi lampu dinamis dan volumetric fog, aktifkan auto-cooling |
+| Crash GPU karena kehabisan memori | Setel `MaxResolution` shadow ke 1024, anisotropi 4, `PoolSize` 512, jangan pakai paket tekstur HD |
+| Tekstur hilang atau rusak | Aktifkan `r.HZBOcclusion=1`, mip bias 0–1, naikkan `PoolSize`, verifikasi DeviceProfiles |
+| Stutter / frametime tidak rata | Turunkan render scale bila CPU-bound, matikan VSync, batasi MaxFPS ke 60 atau 120 |
+| Exynos atau Mali berperforma di bawah | Mulai satu tier di bawah setara Snapdragon; turunkan kualitas shadow dan streaming |
+| 120 FPS tidak mau terbuka | Aktifkan opsinya, pastikan `r.FramePace.MaxFPS=120`, pastikan headroom termal cukup |
+| Artefak pascaproses | Post-process 0–2, bloom 0–1, matikan auto-exposure, kurangi radial blur |
+| `Permission denied` saat deploy | Pakai cadangan `run-as`, atau beralih ke **SAF** / **Root** |
+| Wireless debugging tidak mau tersambung | Pastikan satu jaringan dengan target, aktifkan ulang wireless debugging, periksa firewall |
+| Shizuku ditolak di ROM Tiongkok | Aktifkan *USB debugging (Security settings)*, otorisasi ulang Shizuku |
 
 ---
 
-## Build
+## Membangun dari sumber
 
-**Yêubutuhan:** JDK 17, Android SDK dengan **platform 37** terinstal. Gradle sendiri disediakan oleh wrapper (9.8.1).
+**Prasyarat:** JDK 17, Android SDK dengan **platform 37** terpasang. Gradle sendiri
+disediakan oleh wrapper (9.8.1).
 
 ```bash
 git clone https://github.com/B3rr7/WuWa-Config-Android.git
 cd WuWa-Config-Android
 
-./gradlew ktlintCheck        # style gate (CI enforces this)
+./gradlew ktlintCheck        # style gate (CI menegakkannya)
 ./gradlew lint               # Android Lint
-./gradlew testDebugUnitTest  # 75 test classes, 1,091 tests
+./gradlew testDebugUnitTest  # 75 kelas test, 1.091 test
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/WuWaConfig-debug.apk
 ```
 
-Jalankan 4 perintah ini dalam urutan sebelum membuka PR — itu urutan yang sama CI gunakan.
+Jalankan keempat perintah itu secara berurutan sebelum membuka PR — itu urutan yang sama
+dengan CI.
 
 > [!IMPORTANT]
-> **Release signing tidak ada fallback keystore, tujuannya.** `assembleRelease` gagal dengan `GradleException` kecuali *empat* `storeFile`, `storePassword`, `keyAlias`, dan `keyPassword`hadir — melalui `keystore.properties` di root repo (gitignored) atau variabel lingkungan `STORE_FILE` / `STORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD`. APK yang dicetak sendirian tanpa jelas akan lewat ujian certificate UpdateManager dan ditawarkan kepada setiap pengguna.
+> **Penandatanganan rilis sengaja tidak punya keystore cadangan.** `assembleRelease` gagal
+> dengan `GradleException` yang eksplisit kecuali *keempat* nilai `storeFile`,
+> `storePassword`, `keyAlias`, dan `keyPassword` tersedia — lewat `keystore.properties` di
+> akar repo (di-gitignore) atau variabel lingkungan `STORE_FILE` / `STORE_PASSWORD` /
+> `KEY_ALIAS` / `KEY_PASSWORD`. APK yang tertandatangani diam-diam akan lolos pemeriksaan
+> sertifikat UpdateManager dan ditawarkan ke semua pengguna.
 
-Build debug menggunakan `applicationIdSuffix = ".debug"`, sehingga mereka memiliki storage dan preferences masing-masing dan ditolak UpdateManager di atas install release — dan sebaliknya.
+Build debug memakai `applicationIdSuffix = ".debug"`, jadi punya penyimpanan dan preferensi
+sendiri dan ditolak dengan benar oleh UpdateManager terhadap instalasi rilis — begitu pula
+sebaliknya.
 
 > [!NOTE]
-> `compileSdk` **37 adalah tepi batu**, bukan pilihan: `android.app.appfunctions` hanya ada di `android-37`'s `android.jar`, dan turun ke 36 memecah `kspDebugKotlin`. `targetSdk` tetap 36. Setelah mengubah versi manapun di `gradle/libs.versions.toml`, perlu memperbarui file pin dependency:
+> `compileSdk` **37 adalah batas minimum mutlak**, bukan preferensi:
+> `android.app.appfunctions` hanya ada di `android.jar` dari android-37, dan turun ke 36
+> akan mematahkan `kspDebugKotlin`. `targetSdk` tetap 36. Setelah mengubah versi apa pun di
+> `gradle/libs.versions.toml`, segarkan berkas pin dependensi:
+>
+> ```bash
+> ./gradlew --write-verification-metadata sha256 help
+> ```
+>
+> `gradle/verification-metadata.xml` di-commit dan wajib ada; tanpa berkas itu build gagal.
 
-```bash
-./gradlew --write-verification-metadata sha256 help
-```
-
-`gradle/verification-metadata.xml` sudah di-commit dan wajib; tanpa ia build akan gagal.
-
-### Tech stack
+### Tumpukan teknologi
 
 | Area | Pilihan |
 |---|---|
 | Bahasa | Kotlin 2.4.21, JDK 17, AGP 9.4.1, KSP 2.3.12 |
 | UI | Jetpack Compose, Material 3, BOM 2026.09.00 |
-| Navigation | Navigation 3 (`navigation3-runtime` / `-ui` 1.1.7), `@Serializable` route keys tipe |
-| Architecture | MVVM — 11 `AndroidViewModel`s + `StateFlow`, `Application` sebagai service locator |
+| Navigasi | Navigation 3 (`navigation3-runtime` / `-ui` 1.1.7), kunci rute `@Serializable` bertipe |
+| Arsitektur | MVVM — 11 `AndroidViewModel` + `StateFlow`, `Application` sebagai service locator |
 | Async | kotlinx-coroutines 1.11.0 |
 | Media | Coil 3.6.3, Media3 ExoPlayer 1.11.1 |
-| Security | `AndroidKeyStore` platform (AES-256-GCM), Shizuku UserService, DocumentFile |
-| Serialization | Gson 2.14.0, kotlinx-serialization (nav keys) |
-| Agents | `androidx.appfunctions` 1.0.0-alpha13 |
+| Keamanan | `AndroidKeyStore` platform (AES-256-GCM), Shizuku UserService, DocumentFile |
+| Serialisasi | Gson 2.14.0, kotlinx-serialization (kunci navigasi) |
+| Agen | `androidx.appfunctions` 1.0.0-alpha13 |
 | SDK | min 26 · target 36 · compile 37 |
 | Kualitas | ktlint CLI 1.0.1 (plugin 14.2.0) · Android Lint · JUnit 4.13.2 · Mockito 5.24.0 |
 
 ---
 
-## Architecture
+## Arsitektur
 
 ```
 WuWaConfigApp (Application)  — service locator, no DI framework
@@ -291,21 +304,21 @@ MainActivity — single Activity, Navigation 3
 ```
 
 <details>
-<summary><b>Package map — 132 file Kotlin</b></summary>
+<summary><b>Package map — 132 Kotlin source files</b></summary>
 
 ```
 app/src/main/java/com/wuwaconfig/app/
-
+│
 ├── MainActivity.kt               the single Activity; NavDisplay, entryProvider, transitions
 ├── WuWaConfigApp.kt              Application — service locator, backend, CvarDatabase, generator
-
+│
 ├── adb/                          the ADB wire protocol, implemented in-process (no PC daemon)
 │   ├── AdbProtocol.kt            24-byte header, CRC32, frame encode/decode, typed failures
 │   ├── AdbClient.kt              TCP transport, RSA auth handshake, 15s heartbeat, run-as wrapper
 │   ├── AdbCrypto.kt              RSA-2048 keypair generation and the adb public/private key files
 │   ├── AdbKeyVault.kt            AES-256-GCM at rest, keyed by the platform AndroidKeyStore
 │   └── PortScanner.kt            sweeps 37 000–44 000 + 5555, banner sniffing, 30s IP cache
-
+│
 ├── backend/                      the four ways to reach the game's files
 │   ├── AccessBackend.kt          AccessMethod enum, BackendStatus, the interface itself
 │   ├── AdbBackend.kt             base64-chunked push over AdbClient, wireless pairing, run-as fallback on denial
@@ -313,7 +326,7 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── RootBackend.kt            su -c, 10s timeout
 │   ├── SafBackend.kt             DocumentFile over a persistable tree URI — no shell
 │   └── ShellUtils.kt             shQuote, computeMd5, runAsCommand, PUSH_RETRY_COUNT
-
+│
 ├── config/                       generation, analysis, persistence
 │   ├── ConfigGenerator.kt        PresetProfile, the 8 PRESETS, the 5 INI builders
 │   ├── ConfigGenUtil.kt          dedupe, entry parsing, CVar overrides, dead-CVar marking
@@ -347,11 +360,11 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── MaterialCalculator.kt     character/weapon progression cost lookup
 │   ├── MaterialData.kt           material tables loaded from calculator_materials.json
 │   └── ChipsetDetector.kt        Snapdragon / MediaTek / Exynos / Tensor identification
-
+│
 ├── data/                         theme engine persistence (the project's only DataStore)
 │   ├── ThemePersistence.kt       pure default and storage-key decisions for the theme
 │   └── ThemePreferencesRepository.kt  DataStore-backed ThemeConfig repository
-
+│
 ├── model/                        data classes, stores and the log buffer
 │   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (28 fields), GeneratedIni
 │   ├── GamePaths.kt              every on-device path the app touches, in one place
@@ -369,21 +382,21 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── CalculatorModels.kt       CalculatorCharacter/Weapon/Result, MaterialGroup/Item
 │   ├── CacheTtl.kt               TTL helper shared by the cached stores
 │   └── VerificationReport.kt     CvarCategory (18), CvarDetail, VerificationReport
-
+│
 ├── nav/                          Navigation 3
 │   ├── Destinations.kt           16 @Serializable NavKey objects, ALL_DESTINATIONS, startDestination
 │   ├── NavigationState.kt        wraps a single rememberNavBackStack
 │   └── Navigator.kt              the only code allowed to mutate the back stack
-
+│
 ├── service/
 │   ├── AdbConnectionService.kt   dataSync foreground service holding the ADB socket
 │   └── ShellUserService.kt       Binder hosted by Shizuku's UserService process
-
+│
 ├── appfunctions/                 system-agent surface (13 read-only functions)
 │   ├── BaseWuWaAppFunctionService.kt   the @AppFunction entry points
 │   ├── AppFunctionModels.kt            the deliberately reduced @AppFunctionSerializable DTOs
 │   └── AppFunctionMapping.kt           wire↔domain mappings, frame caps, preset blurbs
-
+│
 ├── ui/
 │   ├── MainViewModel.kt          primary shared state holder
 │   ├── DeployHistoryViewModel.kt deploy + verify coordination
@@ -451,28 +464,41 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── LocalOnlyImage.kt     asserts a Coil URI is a content:// the user picked
 │   ├── SensitiveClipboard.kt clipboard copies marked EXTRA_IS_SENSITIVE
 │   └── RomBackgroundSettings.kt  deep-links the ROM's background-process settings
-
+│
 ├── update/UpdateManager.kt   GitHub release check; refuses an APK whose cert differs
-
+│
 └── assets/cvars/              libUE4_cvars.txt (5,472 active + 946 commented) + config_monitor_{cvars,values}.txt (735 each)
 ```
 
 </details>
 
-### Keputusan desain yang menonjol
+### Keputusan desain penting
 
-- **Navigation 3 menggantikan Navigation 2.** Rute lama berupa string sekarang menjadi `@Serializable` `NavKey` objects, sehingga kesalahan typ di `navigate()` adalah error compile, bukan no-op sunyi. `DestinationsTest` mengunci setiap key serial name: `rememberNavBackStack` menyimpan stack state melalui saved state, sehingga pengubahan nama key akan merusak pemulihan back-stack melalui update.
-- **Semua 11 ViewModels dihoist ke `MainActivity`.** `navigation3-runtime` tidak memiliki decorator `ViewModelStoreOwner` per entry, sehingga `viewModel()` di dalam `entry` akan pelan-pelan ke Activity — ini adalah lingkup yang jelas.
-- **Process UserService Shizuku terpisah.** `WuWaConfigApp.onCreate()` berjalan dua kali: sekali di dalam aplikasi, sekali sebagai uid 2000 tanpa akses storage aplikasi. `isUserServiceProcess()` guard pulang sebelum bootstrap apa pun; apa saja dilempark di atas guard ini akan membuat binder bind Shizuku timeout tanpa diagnostic.
-- **CVar optimizer adalah rewriter, bukan validator.** Setiap barisnya sentuh tetap terjaga dengan comment `; [CVarDB] <reason>`, sehingga deploy selalu bisa dicek dan dibalik bukan kehilangan data secara tiba-tiba.
+- **Navigation 3 menggantikan Navigation 2.** Rute string lama kini berupa objek `NavKey`
+  `@Serializable`, sehingga salah ketik di `navigate()` menjadi error kompilasi, bukan no-op
+  yang senyap. `DestinationsTest` mengunci serial name tiap key: `rememberNavBackStack`
+  menyimpan stack lewat saved state, jadi mengganti nama key akan merusak pemulihan
+  back-stack setelah pembaruan.
+- **Ke-11 ViewModel diangkat ke `MainActivity`.** `navigation3-runtime` tidak menyediakan
+  dekorator `ViewModelStoreOwner` per entry, sehingga `viewModel()` di dalam `entry` akan
+  diam-diam jatuh ke Activity — dengan begini cakupannya menjadi eksplisit.
+- **Proses `UserService` Shizuku terpisah.** Karena itu `WuWaConfigApp.onCreate()` berjalan
+  dua kali: sekali di aplikasi, sekali sebagai uid 2000 tanpa akses ke penyimpanan aplikasi.
+  Guard `isUserServiceProcess()` langsung kembali sebelum bootstrap apa pun; apa pun yang
+  dilempar di atas guard itu membuat binder Shizuku timeout tanpa diagnostik.
+- **Optimizer CVar adalah penulis ulang, bukan validator.** Setiap baris yang disentuhnya
+  tetap di tempatnya dengan komentar `; [CVarDB] <alasan>`, jadi setiap deploy selalu bisa
+  diperiksa dan dibalik, bukan hilang tanpa jejak.
 
----
+### AppFunctions
 
-## AppFunctions
+`BaseWuWaAppFunctionService` mengekspos tiga belas fungsi hanya-baca ke agen sistem —
+`listPresets`, `generateConfig`, `getDeviceProfile`, `recommendPreset`, `analyzeGameLog`,
+`getCachedLogAnalysis`, `getCachedBattleStats`, `getDeployHistory`, `getDeployOutcome`,
+`getGachaPrediction`, `getGachaStats`, `lookupCvar`, `listBackups`. KSP membuat subclass
+service dan skema aset-nya saat kompilasi.
 
-`BaseWuWaAppFunctionService` membuka 13 fungsi hanya baca untuk system agents — `listPresets`, `generateConfig`, `getDeviceProfile`, `recommendPreset`, `analyzeGameLog`, `getCachedLogAnalysis`, `getCachedBattleStats`, `getDeployHistory`, `getDeployOutcome`, `getGachaPrediction`, `getGachaStats`, `lookupCvar`, `listBackups`. KSP menciptakan subclass service dan assets schema-nya saat compile time.
-
-Lihat benda di perangkat yang sudah terkoneksi:
+Periksa permukaannya di perangkat yang terhubung:
 
 ```bash
 adb shell cmd app_function list-app-functions
@@ -483,50 +509,91 @@ adb shell cmd app_function execute-app-function \
 ```
 
 > [!NOTE]
-> Service adalah `exported="true"` karena kebutuhan — system adalah pemanggil — dan dibatasi oleh `android:permission="BIND_APP_FUNCTION_SERVICE".` Operasi yang mengubah perangkat sebenarnya *tidak* diakses: mereka butuh backend yang sedang hidup, dan beberapa akan menghancurkan state yang tidak bisa dipulihkan. Identitas akun di battle stats dan bearer token di gacha history diambil dari DTOs.
+> Service ini `exported="true"` karena keharusan — sistemlah pemanggilnya — dan dijaga oleh
+> `android:permission="BIND_APP_FUNCTION_SERVICE"`. Operasi yang mengubah perangkat sengaja
+> *tidak* diekspos: operasi itu butuh sesi backend yang hidup, dan beberapa di antaranya
+> akan merusak state yang tidak bisa dipulihkan. Pengenal akun pada statistik pertarungan
+> dan bearer token pada riwayat gacha tidak disertakan di DTO.
 
 ---
 
 ## Privasi & keamanan
 
-- **Tidak ada telemetry.** Tidak ada Firebase, Crashlytics, atau Sentry. Aplikasi tidak pernah menghubungi server yang Anda tidak memulai request.
-- **Tanpa lalu lintas cleartext.** `network_security_config.xml` tidak memberi pengecualian cleartext; setiap klien HTTP memakai HTTPS dengan trust bawaan platform, sedangkan ADB memakai socket TCP mentah. Riwayat gacha disiarkan dalam-process melalui `LocalBroadcastManager`.
-- **Kunci dienkripsi di tempat.** Material kunci ADB ditulis melalui `AndroidKeyStore` AES-256-GCM key (`AdbKeyVault`). Ketergantungan `androidx.security:security-crypto` lama hanya bertahan agar blob Tink ditulis oleh release lama tetap bisa dibaca — key yang tidak bisa dibaca akan secara sendirian memutar identitas ADB pengguna dan memaksa otorisasi RSA baru.
-- **Backup dinonaktifkan.** `allowBackup="false"`, sehingga tidak ada yang bisa diekstrak melalui Android backup.
-- **Provider diakses melalui izin.** `ShizukuProvider` dikunci di balik `INTERACT_ACROSS_USERS_FULL`. Ini adalah kebutuhan Shizuku, bukan kesalahan pengabaian: `ShizukuProvider.call()` tidak melakukan pengecekan caller sendirinya, dan tanpa atribut ini, setiap aplikasi yang terinstall bisa mengambil binder Shizuku yang sedang hidup.
+- **Tanpa telemetri.** Tidak ada Firebase, Crashlytics, atau Sentry. Aplikasi tidak pernah
+  menghubungi server yang tidak Anda picu sendiri.
+- **Tanpa lalu lintas cleartext.** `network_security_config.xml` tidak punya pengecualian
+  cleartext; setiap klien HTTP memakai HTTPS dengan trust bawaan platform, sementara ADB
+  memakai socket TCP mentah. Riwayat gacha disiarkan di dalam proses lewat
+  `LocalBroadcastManager`.
+- **Kunci terenkripsi saat disimpan.** Materi kunci ADB ditulis melalui kunci AES-256-GCM
+  `AndroidKeyStore` (`AdbKeyVault`). Dependensi `androidx.security:security-crypto` yang
+  usang hanya bertahan agar blob Tink yang ditulis rilis lama tetap terbaca — kunci yang
+  tidak terbaca akan diam-diam merotasi identitas ADB pengguna dan memaksa otorisasi RSA
+  baru.
+- **Backup dinonaktifkan.** `allowBackup="false"`, jadi tidak ada yang bisa diekstrak lewat
+  backup Android.
+- **Provider dijaga izin.** `ShizukuProvider` dikunci di balik `INTERACT_ACROSS_USERS_FULL`.
+  Ini keharusan Shizuku, bukan kelalaian: `ShizukuProvider.call()` tidak melakukan
+  pemeriksaan pemanggil sama sekali, dan tanpa atribut ini aplikasi mana pun yang terpasang
+  bisa membawa pergi binder Shizuku yang sedang hidup.
+- **Build rilis diperkeras.** R8 dengan `isShrinkResources`; `Log.d` / `Log.v` dibuang dan
+  aturan keep dipersempit ke yang benar-benar dibutuhkan refleksi.
 
-Lihat [SECURITY.md](SECURITY.md) untuk kebijakan keamanan penuh — untuk melaporkan celah, buka [GitHub Security Advisory](https://github.com/B3rr7/WuWa-Config-Android/security/advisories/new) pribadi dan jangan sertakan data sensitif dalam laporan isu.
+Lihat [SECURITY.md](SECURITY.md) untuk kebijakan keamanan lengkap — untuk melaporkan
+kerentanan, buka [GitHub Security Advisory](https://github.com/B3rr7/WuWa-Config-Android/security/advisories/new)
+secara privat dan jangan sertakan data sensitif di laporan issue.
 
 ---
 
 ## Pengungkapan AI
 
-Alat bantu AI digunakan dalam pengembangan, pengujian, dokumentasi, dan audit, serta terjemahan README bahasa Indonesia dan Vietnam dibuat dengan bantuan AI. Setiap perubahan ditinjau oleh pengelola sebelum rilis. Aplikasi ini tidak memiliki fitur AI saat berjalan, tidak mengumpulkan telemetri, dan tidak mengirim data ke layanan AI. Berkas lokal untuk asisten/pengembangan (seperti `AGENTS.md`, skrip bantuan, dan laporan lokal) tidak disertakan dalam kode sumber saat ini; salinan lama dapat tetap terlihat di riwayat git.
+Alat bantu AI digunakan selama pengembangan, pengujian, dokumentasi, dan audit, dan terjemahan
+README bahasa Indonesia serta bahasa Vietnam dibuat dengan AI. Setiap perubahan ditinjau
+pengelola sebelum rilis. Aplikasi itu sendiri tidak punya runtime AI, tidak punya telemetri,
+dan tidak mengirim data ke layanan AI. Beberapa berkas asisten/perkakas lokal (`AGENTS.md`,
+skrip bantu, dan laporan lokal) dikeluarkan dari pohon kode saat ini; salinan lama mungkin
+masih terlihat di riwayat git.
 
 ---
 
 ## Lisensi
 
-Kode sumber dan dokumentasi asli WuWaConfig dilisensikan di bawah [MIT License](LICENSE). Aset game Wuthering Waves — termasuk seni karakter, avatar, sprite, ikon, dan tangkapan layar yang menampilkannya — **dikecualikan dari MIT License** dan tetap milik Kuro Games serta pemegang haknya masing-masing; lihat [NOTICE](NOTICE). Ini tidak memberikan izin untuk menggunakan ulang aset game dan tidak menghilangkan risiko permintaan takedown oleh pemegang hak.
+Kode sumber dan dokumentasi asli WuWaConfig dilisensikan di bawah
+[MIT License](LICENSE). Aset game Wuthering Waves — termasuk seni karakter, avatar, sprite,
+ikon, dan tangkapan layar yang menampilkannya — **dikecualikan dari Lisensi MIT** dan tetap
+milik Kuro Games serta pemegang haknya masing-masing; lihat [NOTICE](NOTICE). Hal ini tidak
+memberikan izin untuk memakai ulang aset game dan tidak menghilangkan risiko permintaan
+takedown oleh pemegang hak.
 
 ---
 
-## Credits
+## Kredit
 
-- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), panduan resmi, SDK dan APIs gacha (builds karakter, coba featured-character, login passport, player roster, riwayat convene), dan seni karakter dan item yang dibundel di `gacha_avatars/` (192 file) dan `material_icons/` (160 file). Semua nama game, seni karakter dan data dalam-game adalah Kuro dan tidak tercakup lisensi MIT (lihat [NOTICE](NOTICE)); setiap API call adalah user-initiated dan aplikasi tidak memegang credential Kuro pun.
-- **Wuthering Waves Wiki (wiki.gg)** — sumber seni yang dibundel dan tabel biaya calculator diambil daripadanya, tetap terkini oleh `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` dan `tools/update_calculator_data.py`.
-- **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) — typeface UI yang dibundel.
+- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), panduan
+  resminya, SDK dan API gacha-nya (build karakter, penanda karakter unggulan, login passport,
+  roster pemain, riwayat convene), serta seni karakter, senjata, dan item yang dibundel di
+  `gacha_avatars/` (192 berkas) dan `material_icons/` (160 berkas), dan yang ditampilkan di
+  situs pada `site/mall/`. Semua nama game, seni karakter, dan data dalam game milik Kuro dan
+  tidak tercakup Lisensi MIT (lihat [NOTICE](NOTICE)); setiap panggilan API dipicu pengguna
+  dan aplikasi tidak menyimpan kredensial Kuro apa pun.
+- **Wuthering Waves Wiki (wiki.gg)** — wiki komunitas tempat seni yang dibundel dan tabel
+  biaya material untuk kalkulator diambil, dijaga mutakhir oleh
+  `tools/download_gacha_avatars.py`, `tools/download_material_icons.py`, dan
+  `tools/update_calculator_data.py`.
+- **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) —
+  typeface UI yang dibundel.
 
 ---
 
-## Masyarakat
+## Komunitas
 
-- [GitHub](https://github.com/B3rr7/WuWa-Config-Android) — issues dan releases
+- [GitHub](https://github.com/B3rr7/WuWa-Config-Android) — issue dan rilis
 - [Website](https://b3rr7.github.io/WuWa-Config-Android/)
 - [YouTube — Player42](https://www.youtube.com/@Player42_g)
 - [Telegram](https://t.me/Yt_Player42) · [Discord](https://discord.gg/5WP9nN2e2s)
 
-Laporan issues dan bug report adalah kontribusi yang paling berguna — model perangkat, ROM, backend yang digunakan, dan teks kesalahan yang jelas sangat membantu.
+Laporan issue dan bug adalah kontribusi yang paling berguna — model perangkat, ROM, backend
+yang dipakai, dan teks galat yang persis sangat membantu.
 
 ---
 

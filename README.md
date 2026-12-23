@@ -14,6 +14,8 @@
 [![No telemetry](https://img.shields.io/badge/telemetry-none-4CAF50)](https://github.com/B3rr7/WuWa-Config-Android)
 [![License](https://img.shields.io/badge/source%20license-MIT-blue)](LICENSE)
 
+[English](README.md) · [Bahasa Indonesia](README_id.md) · [Tiếng Việt](README_vi.md)
+
 WuWaConfig is a free, open-source Android toolkit that generates, optimizes and deploys
 Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 
@@ -48,9 +50,9 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 ## Features
 
 - **Config generator** — writes five INI files (`Engine.ini`, `Scalability.ini`,
-  `GameUserSettings.ini`, `DeviceProfiles.ini`, `Hardware.ini`) tuned to your chipset
-  across Snapdragon, Dimensity, Exynos and Tensor. Sets `FullscreenMode=0` to dodge the
-  Android windowed-viewport bug.
+  `GameUserSettings.ini`, `DeviceProfiles.ini`, and `Hardware.ini` when that toggle is on)
+  tuned to your chipset across Snapdragon, Dimensity, Exynos and Tensor. Sets
+  `FullscreenMode=0` to dodge the Android windowed-viewport bug.
 - **SmartBrain device scoring** — a 0–100 score derived from GPU tier, RAM, resolution,
   Vulkan support, thermal behaviour and logged frame drops, mapped to a recommended preset.
 - **8 quality presets** — `potato` → `cinematic`, each on its own detail rank. Every tier
@@ -78,13 +80,13 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
   assistant can query presets, analyse logs and read deploy history.
 
 <p align="center">
-  <img src="site/screenshots/screen-01.webp?v=1.1.7" width="180" alt="Home screen with backend connection status and quick actions">
-  <img src="site/screenshots/screen-02.webp?v=1.1.7" width="180" alt="Config generator with device analysis and preset selection">
-  <img src="site/screenshots/screen-03.webp?v=1.1.7" width="180" alt="Gacha pity tracker with pull history and rarity breakdown">
-  <img src="site/screenshots/screen-04.webp?v=1.1.7" width="180" alt="Player profile with account level, season progress and device info">
-  <img src="site/screenshots/screen-05.webp?v=1.1.7" width="180" alt="Battle stats analyzer with combat and exploration cards">
-  <img src="site/screenshots/screen-06.webp?v=1.1.7" width="180" alt="Appearance screen with the UI Style Engine and colour palettes">
-  <img src="site/screenshots/screen-07.webp?v=1.1.7" width="180" alt="Character view with a Kuro-synced roster, equipped weapon and resonance">
+  <img src="site/screenshots/screen-01.webp?v=1.1.8" width="180" alt="Home screen with backend connection status and quick actions">
+  <img src="site/screenshots/screen-02.webp?v=1.1.8" width="180" alt="Config generator with device analysis and preset selection">
+  <img src="site/screenshots/screen-03.webp?v=1.1.8" width="180" alt="Gacha pity tracker with pull history and rarity breakdown">
+  <img src="site/screenshots/screen-04.webp?v=1.1.8" width="180" alt="Player profile with account level, season progress and device info">
+  <img src="site/screenshots/screen-05.webp?v=1.1.8" width="180" alt="Battle stats analyzer with combat and exploration cards">
+  <img src="site/screenshots/screen-06.webp?v=1.1.8" width="180" alt="Appearance screen with the UI Style Engine and colour palettes">
+  <img src="site/screenshots/screen-07.webp?v=1.1.8" width="180" alt="Character view with a Kuro-synced roster, equipped weapon and resonance">
 </p>
 
 ---
