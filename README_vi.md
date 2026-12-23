@@ -508,7 +508,7 @@ Mã nguồn và tài liệu gốc của WuWaConfig được cấp phép theo [MI
 
 ## Credits
 
-- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), hướng dẫn chính thức, SDK và APIs gacha (builds nhân vật, cờ featured-character, login passport, player roster, lịch sử convene), và nghệ phẩm nhân vật và item bundled trong `gacha_avatars/` (183 file) và `material_icons/` (149 file). Tất cả tên game, nghệ nhân art và dữ liệu trong-game là của Kuro và không thuộc phạm vi MIT License (xem [NOTICE](NOTICE)); mỗi API call là do user khởi động và app không giữ bất kỳ credential Kuro nào.
+- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), hướng dẫn chính thức, SDK và APIs gacha (builds nhân vật, cờ featured-character, login passport, player roster, lịch sử convene), và nghệ phẩm nhân vật và item bundled trong `gacha_avatars/` (192 file) và `material_icons/` (160 file). Tất cả tên game, nghệ nhân art và dữ liệu trong-game là của Kuro và không thuộc phạm vi MIT License (xem [NOTICE](NOTICE)); mỗi API call là do user khởi động và app không giữ bất kỳ credential Kuro nào.
 - **Wuthering Waves Wiki (wiki.gg)** — nguồn nghệ phẩm bundled và bảng giá료 cho calculator được lấy từ, được cập nhật bởi `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` và `tools/update_calculator_data.py`.
 - **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) — typeface UI bundled.
 

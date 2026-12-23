@@ -546,8 +546,8 @@ and does not remove the risk of a takedown request by a rights holder.
 - **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), its
   official guide, SDK and gacha APIs (character builds, featured-character flags,
   passport login, player roster, convene history), and the character, weapon and
-  item art bundled in `gacha_avatars/` (183 files) and `material_icons/`
-  (149 files), and displayed on the site in `site/mall/`. All game names,
+  item art bundled in `gacha_avatars/` (192 files) and `material_icons/`
+  (160 files), and displayed on the site in `site/mall/`. All game names,
   character art and in-game data are Kuro's and are not covered by the MIT
   License (see [NOTICE](NOTICE)); every API call is user-initiated and the app
   holds no Kuro credentials of its own.

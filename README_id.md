@@ -507,7 +507,7 @@ Kode sumber dan dokumentasi asli WuWaConfig dilisensikan di bawah [MIT License](
 
 ## Credits
 
-- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), panduan resmi, SDK dan APIs gacha (builds karakter, coba featured-character, login passport, player roster, riwayat convene), dan seni karakter dan item yang dibundel di `gacha_avatars/` (183 file) dan `material_icons/` (149 file). Semua nama game, seni karakter dan data dalam-game adalah Kuro dan tidak tercakup lisensi MIT (lihat [NOTICE](NOTICE)); setiap API call adalah user-initiated dan aplikasi tidak memegang credential Kuro pun.
+- **Kuro Games** — [Wuthering Waves](https://wutheringwaves.kurogames.com/), panduan resmi, SDK dan APIs gacha (builds karakter, coba featured-character, login passport, player roster, riwayat convene), dan seni karakter dan item yang dibundel di `gacha_avatars/` (192 file) dan `material_icons/` (160 file). Semua nama game, seni karakter dan data dalam-game adalah Kuro dan tidak tercakup lisensi MIT (lihat [NOTICE](NOTICE)); setiap API call adalah user-initiated dan aplikasi tidak memegang credential Kuro pun.
 - **Wuthering Waves Wiki (wiki.gg)** — sumber seni yang dibundel dan tabel biaya calculator diambil daripadanya, tetap terkini oleh `tools/download_gacha_avatars.py`, `tools/download_material_icons.py` dan `tools/update_calculator_data.py`.
 - **Rajdhani Bold** (Indian Type Foundry, [SIL OFL 1.1](https://scripts.sil.org/OFL)) — typeface UI yang dibundel.
 
