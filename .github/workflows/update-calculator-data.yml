@@ -6,8 +6,11 @@ name: Update calculator data
 # fetches that file at runtime (see MaterialData.refresh), so a new character or
 # a retuned cost reaches every install without an app update.
 #
+# Also pulls any newly published portraits and material icons from the same
+# wiki, so the bundled asset directories stay in sync without a manual run.
+#
 # The schedule matches the app's 6h TTL: the wiki is scraped up to 4x a day, and
-# each app install re-checks on its own 6h cadence. The script no-ops when the
+# each app install re-checks on its own 6h cadence. The scripts no-op when the
 # wiki is unchanged, so this produces no empty commits.
 
 on:
@@ -27,17 +30,28 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Pillow for image downscaling
+        run: python3 -m pip install --quiet pillow
+
       - name: Regenerate calculator data
         run: python3 tools/update_calculator_data.py
+
+      - name: Download missing portraits and material icons
+        run: |
+          python3 tools/download_gacha_avatars.py
+          python3 tools/download_material_icons.py
 
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- app/src/main/assets/config/calculator_materials.json tools/data/calculator_materials.json; then
+          git add app/src/main/assets/config/calculator_materials.json \
+            tools/data/calculator_materials.json \
+            app/src/main/assets/gacha_avatars \
+            app/src/main/assets/material_icons
+          if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git add app/src/main/assets/config/calculator_materials.json tools/data/calculator_materials.json
-          git commit -m "chore(data): refresh calculator materials from wiki"
+          git commit -m "chore(data): refresh calculator data and assets from wiki"
           git push
