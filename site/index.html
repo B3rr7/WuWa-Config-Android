@@ -621,14 +621,15 @@ if(term){
 
   const loaded=[];            // sprites confirmed loadable, in discovery order
   const failed=new Set();     // sprite URLs that already failed to load
-  let cursor=0;               // next WALLS entry to probe
+  let walls=WALLS;            // replaced by mall/sprites.json when available
+  let cursor=0;               // next wall entry to probe
   let showIdx=-1;             // position inside `loaded`
-  let exhausted=false;        // every WALLS entry has been tried once
+  let exhausted=false;        // every wall entry has been tried once
 
   async function probeNext(){
     if(exhausted)return null;
-    while(cursor<WALLS.length){
-      const w=WALLS[cursor++];
+    while(cursor<walls.length){
+      const w=walls[cursor++];
       if(failed.has(w.img))continue;
       if(await probe(w.img)){
         if(!loaded.includes(w))loaded.push(w);
@@ -659,6 +660,16 @@ if(term){
   }
 
   (async()=>{
+    try{
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),1500);
+      const res=await fetch('mall/sprites.json',{cache:'no-cache',signal:controller.signal});
+      clearTimeout(timer);
+      if(res.ok){
+        const list=await res.json();
+        if(Array.isArray(list)&&list.length)walls=list;
+      }
+    }catch(e){}
     const first=await probeNext();
     if(!first){
       /* no images available — leave CSS gradient, hide name pill */

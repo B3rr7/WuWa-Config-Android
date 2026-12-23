@@ -12,6 +12,11 @@ name: Update calculator data
 # fallback (remoteAssetBaseUrl), so newly added art can load without an APK
 # release; the next APK build bundles it for offline use.
 #
+# The same run keeps the website's character slideshow fresh: new full-body
+# sprites are downloaded into site/mall/ and listed in site/mall/sprites.json.
+# A push touching site/** triggers the Pages workflow, so new characters appear
+# on the site automatically.
+#
 # The schedule matches the app's 6h TTL: the wiki is scraped up to 4x a day, and
 # each app install re-checks on its own 6h cadence. The scripts no-op when the
 # wiki is unchanged, so this produces no empty commits.
@@ -48,6 +53,9 @@ jobs:
           python3 tools/download_gacha_avatars.py
           python3 tools/download_material_icons.py
 
+      - name: Download missing site sprites and refresh slideshow manifest
+        run: python3 tools/download_site_sprites.py
+
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
@@ -55,10 +63,11 @@ jobs:
           git add app/src/main/assets/config/calculator_materials.json \
             tools/data/calculator_materials.json \
             app/src/main/assets/gacha_avatars \
-            app/src/main/assets/material_icons
+            app/src/main/assets/material_icons \
+            site/mall
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore(data): refresh calculator data and assets from wiki"
+          git commit -m "chore(data): refresh calculator data, assets and site sprites from wiki"
           git push

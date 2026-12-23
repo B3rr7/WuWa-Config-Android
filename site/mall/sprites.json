@@ -1,0 +1,297 @@
+[
+  {
+    "img": "mall/Hsin_Full_Sprite.webp",
+    "name": "Hsin",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Aalto_Full_Sprite.webp",
+    "name": "Aalto",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Aemeath_Full_Sprite.webp",
+    "name": "Aemeath",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Anna_Full_Sprite.webp",
+    "name": "Anna",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Augusta_Full_Sprite.webp",
+    "name": "Augusta",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Baizhi_Full_Sprite.webp",
+    "name": "Baizhi",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Brant_Full_Sprite.webp",
+    "name": "Brant",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Buling_Full_Sprite.webp",
+    "name": "Buling",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Calcharo_Full_Sprite.webp",
+    "name": "Calcharo",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Camellya_Full_Sprite.webp",
+    "name": "Camellya",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Cantarella_Full_Sprite.webp",
+    "name": "Cantarella",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Carlotta_Full_Sprite.webp",
+    "name": "Carlotta",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Cartethyia_Full_Sprite.webp",
+    "name": "Cartethyia",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Changli_Full_Sprite.webp",
+    "name": "Changli",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Chisa_Full_Sprite.webp",
+    "name": "Chisa",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Chixia_Full_Sprite.webp",
+    "name": "Chixia",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Ciaccona_Full_Sprite.webp",
+    "name": "Ciaccona",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Danjin_Full_Sprite.webp",
+    "name": "Danjin",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Denia_Full_Sprite.webp",
+    "name": "Denia",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Encore_Full_Sprite.webp",
+    "name": "Encore",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Galbrena_Full_Sprite.webp",
+    "name": "Galbrena",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Hiyuki_Full_Sprite.webp",
+    "name": "Hiyuki",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Iuno_Full_Sprite.webp",
+    "name": "Iuno",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Jianxin_Full_Sprite.webp",
+    "name": "Jianxin",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Jingran_Full_Sprite.webp",
+    "name": "Jingran",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Jinhsi_Full_Sprite.webp",
+    "name": "Jinhsi",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Jiyan_Full_Sprite.webp",
+    "name": "Jiyan",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Lily_Full_Sprite.webp",
+    "name": "Lily",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Lingyang_Full_Sprite.webp",
+    "name": "Lingyang",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Lucielle_Full_Sprite.webp",
+    "name": "Lucielle",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Lucilla_Full_Sprite.webp",
+    "name": "Lucilla",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Lucy_Full_Sprite.webp",
+    "name": "Lucy",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Lumi_Full_Sprite.webp",
+    "name": "Lumi",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Lupa_Full_Sprite.webp",
+    "name": "Lupa",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Luuk_Herssen_Full_Sprite.webp",
+    "name": "Luuk Herssen",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Lynae_Full_Sprite.webp",
+    "name": "Lynae",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Mornye_Full_Sprite.webp",
+    "name": "Mornye",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Mortefi_Full_Sprite.webp",
+    "name": "Mortefi",
+    "el": "fusion"
+  },
+  {
+    "img": "mall/Phoebe_Full_Sprite.webp",
+    "name": "Phoebe",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Phrolova_Full_Sprite.webp",
+    "name": "Phrolova",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Qingxiao_Full_Sprite.webp",
+    "name": "Qingxiao",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Qiuyuan_Full_Sprite.webp",
+    "name": "Qiuyuan",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Rebecca_Full_Sprite.webp",
+    "name": "Rebecca",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Roccia_Full_Sprite.webp",
+    "name": "Roccia",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Sanhua_Full_Sprite.webp",
+    "name": "Sanhua",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Shorekeeper_Full_Sprite.webp",
+    "name": "Shorekeeper",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Sigrika_Full_Sprite.webp",
+    "name": "Sigrika",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Suisui_Full_Sprite.webp",
+    "name": "Suisui",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Suoming_Full_Sprite.webp",
+    "name": "Suoming",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Taoqi_Full_Sprite.webp",
+    "name": "Taoqi",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Verina_Full_Sprite.webp",
+    "name": "Verina",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Xiangli_Yao_Full_Sprite.webp",
+    "name": "Xiangli Yao",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Yangyang_Full_Sprite.webp",
+    "name": "Yangyang",
+    "el": "aero"
+  },
+  {
+    "img": "mall/Yangyang_Xuanling_Full_Sprite.webp",
+    "name": "Yangyang: Xuanling",
+    "el": "havoc"
+  },
+  {
+    "img": "mall/Yinlin_Full_Sprite.webp",
+    "name": "Yinlin",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Youhu_Full_Sprite.webp",
+    "name": "Youhu",
+    "el": "glacio"
+  },
+  {
+    "img": "mall/Yuanwu_Full_Sprite.webp",
+    "name": "Yuanwu",
+    "el": "electro"
+  },
+  {
+    "img": "mall/Zani_Full_Sprite.webp",
+    "name": "Zani",
+    "el": "spectro"
+  },
+  {
+    "img": "mall/Zhezhi_Full_Sprite.webp",
+    "name": "Zhezhi",
+    "el": "glacio"
+  }
+]

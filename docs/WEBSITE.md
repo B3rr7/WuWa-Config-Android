@@ -8,7 +8,7 @@
 │   ├── styles.css  sw.js  register-sw.js  manifest.json
 │   ├── robots.txt  sitemap.xml  og-image.png  favicon.png  icon-*.{png,webp}
 │   ├── fonts/               self-hosted Inter + JetBrains Mono (woff2)
-│   ├── mall/                character full sprites (runtime-probed, not precached)
+│   ├── mall/                character full sprites + sprites.json manifest (auto-synced)
 │   └── screenshots/         app screenshots used by the README and manifest
 ├── docs/                    design, audit and reference documents (this folder)
 ├── tools/                   Python generators for assets and calculator data

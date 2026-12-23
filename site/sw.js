@@ -3,7 +3,7 @@
 // Also bump it when ANY same-origin static asset changes value at the same URL:
 // `cacheFirst` below never revalidates a hit, so a replaced screenshots/screen-0N.webp
 // would otherwise stay frozen at the old build for every returning visitor.
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const SHELL_CACHE = `wuwacfg-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `wuwacfg-assets-${CACHE_VERSION}`;
 
@@ -81,6 +81,21 @@ async function cacheFirst(request) {
 }
 
 /**
+ * Slideshow manifest: network-first so newly synced sprites appear without
+ * waiting for a cache version bump, with the last response as an offline fallback.
+ */
+async function manifestHandler(request) {
+  const cache = await caches.open(ASSET_CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === 'basic') cache.put(request, response.clone());
+    return response;
+  } catch {
+    return (await cache.match(request)) || Response.error();
+  }
+}
+
+/**
  * Navigations: network-first so a deployed change is picked up immediately,
  * falling back to the cached shell when offline.
  */
@@ -110,6 +125,11 @@ self.addEventListener('fetch', e => {
 
   if (request.mode === 'navigate') {
     e.respondWith(navigationHandler(request));
+    return;
+  }
+
+  if (url.pathname.endsWith('/mall/sprites.json')) {
+    e.respondWith(manifestHandler(request));
     return;
   }
 
