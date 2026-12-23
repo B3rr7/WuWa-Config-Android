@@ -303,10 +303,19 @@ def parse_lua_table(text: str, key: str) -> dict:
     # (Cantarella, Jiyan, Chisa, Yuanwu) close with four spaces. Pinning the tab
     # silently dropped exactly those four characters' skill materials, which is
     # what the incompleteness check caught.
-    pattern = re.compile(r"\[['\"]?([^'\"\]]+)['\"]?\]\s*=\s*\{(.*?)\n[ \t]+\},?\n", re.DOTALL)
+    # Key literals can contain escaped quotes (`['Nightmare\'s Desire']`, or any
+    # future `['Some\'s Blade']`), so the key pattern must consume `\\.` escapes
+    # instead of stopping at the first quote. The bare branch keeps unquoted
+    # numeric/identifier keys working where a module uses them.
+    pattern = re.compile(
+        r"\[\s*(?:'((?:\\.|[^'\\])*)'|\"((?:\\.|[^\"\\])*)\"|([^'\"\]]+))\s*\]"
+        r"\s*=\s*\{(?P<body>.*?)\n[ \t]+\},?\n",
+        re.DOTALL,
+    )
     for m in pattern.finditer(text):
-        name = m.group(1)
-        body = m.group(2)
+        raw_name = next((g for g in m.group(1, 2, 3) if g is not None), "")
+        name = _unescape(raw_name.strip()) if m.group(3) is None else raw_name.strip()
+        body = m.group("body")
         record = {}
         # rarity
         rm = re.search(r"\[['\"]rarity['\"]\]\s*=\s*(\d+)", body)

@@ -2579,6 +2579,42 @@
       "secondStatType": null,
       "secondStat": null
     },
+    "Bloodpact's Pledge": {
+      "rarity": 5,
+      "ascension": [
+        "Inert Metallic Drip",
+        "Reactive Metallic Drip",
+        "Polarized Metallic Drip",
+        "Heterized Metallic Drip"
+      ],
+      "common": [
+        "LF Howler Core",
+        "MF Howler Core",
+        "HF Howler Core",
+        "FF Howler Core"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
+    "Defier's Thorn": {
+      "rarity": 5,
+      "ascension": [
+        "Inert Metallic Drip",
+        "Reactive Metallic Drip",
+        "Polarized Metallic Drip",
+        "Heterized Metallic Drip"
+      ],
+      "common": [
+        "LF Howler Core",
+        "MF Howler Core",
+        "HF Howler Core",
+        "FF Howler Core"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
     "Emerald of Genesis": {
       "rarity": 5,
       "ascension": [
@@ -3461,6 +3497,42 @@
       "secondStatType": null,
       "secondStat": null
     },
+    "Daybreaker's Spine": {
+      "rarity": 5,
+      "ascension": [
+        "LF Mech Core",
+        "MF Mech Core",
+        "HF Mech Core",
+        "FF Mech Core"
+      ],
+      "common": [
+        "LF Waveworn Shard",
+        "MF Waveworn Shard",
+        "HF Waveworn Shard",
+        "FF Waveworn Shard"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
+    "Moongazer's Sigil": {
+      "rarity": 5,
+      "ascension": [
+        "Cadence Seed",
+        "Cadence Bud",
+        "Cadence Leaf",
+        "Cadence Blossom"
+      ],
+      "common": [
+        "LF Howler Core",
+        "MF Howler Core",
+        "HF Howler Core",
+        "FF Howler Core"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
     "Pulsation Bracer": {
       "rarity": 5,
       "ascension": [
@@ -3498,6 +3570,24 @@
       "secondStat": null
     },
     "Tragicomedy": {
+      "rarity": 5,
+      "ascension": [
+        "Cadence Seed",
+        "Cadence Bud",
+        "Cadence Leaf",
+        "Cadence Blossom"
+      ],
+      "common": [
+        "LF Howler Core",
+        "MF Howler Core",
+        "HF Howler Core",
+        "FF Howler Core"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
+    "Verity's Handle": {
       "rarity": 5,
       "ascension": [
         "Cadence Seed",
@@ -3821,6 +3911,24 @@
       "secondStatType": null,
       "secondStat": null
     },
+    "Firstlight's Herald": {
+      "rarity": 5,
+      "ascension": [
+        "Spliced String",
+        "Broken String",
+        "Solidified String",
+        "Melodic String"
+      ],
+      "common": [
+        "LF Exoswarm Core",
+        "MF Exoswarm Core",
+        "HF Exoswarm Core",
+        "FF Exoswarm Core"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
     "Forged Dwarf Star": {
       "rarity": 5,
       "ascension": [
@@ -3888,6 +3996,24 @@
         "Basic Ring",
         "Improved Ring",
         "Tailored Ring"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
+    "Nightmare's Desire": {
+      "rarity": 5,
+      "ascension": [
+        "Rain-Etched Stone",
+        "Drizzle-Etched Stone",
+        "Shower-Etched Stone",
+        "Storm-Etched Stone"
+      ],
+      "common": [
+        "LF Artificial Core",
+        "MF Artificial Core",
+        "HF Artificial Core",
+        "FF Artificial Core"
       ],
       "baseAtk": null,
       "secondStatType": null,
@@ -4038,6 +4164,24 @@
       "secondStat": null
     },
     "Jinzhou Keeper": {
+      "rarity": 4,
+      "ascension": [
+        "Lento Helix",
+        "Adagio Helix",
+        "Andante Helix",
+        "Presto Helix"
+      ],
+      "common": [
+        "Crude Ring",
+        "Basic Ring",
+        "Improved Ring",
+        "Tailored Ring"
+      ],
+      "baseAtk": null,
+      "secondStatType": null,
+      "secondStat": null
+    },
+    "Ocean's Gift": {
       "rarity": 4,
       "ascension": [
         "Lento Helix",
