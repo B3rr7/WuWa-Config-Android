@@ -530,6 +530,18 @@ vulnerability, open a private [GitHub Security Advisory](https://github.com/B3rr
 
 ---
 
+## AI disclosure
+
+AI-assisted coding, testing, documentation and audit tools are used during
+development, and the Indonesian and Vietnamese README translations are
+AI-generated. Every change is reviewed by the maintainer before release. The
+app itself contains no AI runtime, no telemetry, and sends no data to AI
+services. Some local assistant/tooling files (`AGENTS.md`, helper scripts, and
+local reports) are excluded from the current tree; an older copy may still be
+visible in git history.
+
+---
+
 ## License
 
 WuWaConfig's original source code and documentation are licensed under the

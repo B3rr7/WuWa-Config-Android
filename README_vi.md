@@ -500,6 +500,12 @@ Xem [SECURITY.md](SECURITY.md) để xem chính sách bảo mật toàn phần �
 
 ---
 
+## Công bố sử dụng AI
+
+Các công cụ hỗ trợ AI được sử dụng trong quá trình phát triển, kiểm thử, tài liệu và đánh giá, đồng thời bản dịch README tiếng Indonesia và tiếng Việt được tạo với sự hỗ trợ của AI. Mọi thay đổi đều được người duy trì kiểm tra trước khi phát hành. Ứng dụng không có tính năng AI khi chạy, không thu thập telemetry và không gửi dữ liệu đến dịch vụ AI. Các tệp cấu hình/trợ giúp cục bộ cho trợ lý và phát triển (như `AGENTS.md`, tập lệnh hỗ trợ và báo cáo cục bộ) không nằm trong mã nguồn hiện tại; bản sao cũ có thể vẫn xuất hiện trong lịch sử git.
+
+---
+
 ## Giấy phép
 
 Mã nguồn và tài liệu gốc của WuWaConfig được cấp phép theo [MIT License](LICENSE). Các tài sản trò chơi Wuthering Waves — bao gồm nghệ thuật nhân vật, ảnh đại diện, sprite, biểu tượng và ảnh chụp màn hình có hiển thị chúng — **bị loại trừ khỏi MIT License** và vẫn thuộc quyền sở hữu của Kuro Games cùng các chủ sở hữu quyền tương ứng; xem [NOTICE](NOTICE). Điều này không cấp quyền sử dụng lại tài sản trò chơi và không loại bỏ rủi ro bị chủ sở hữu quyền yêu cầu gỡ bỏ.
