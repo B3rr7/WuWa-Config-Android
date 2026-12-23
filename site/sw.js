@@ -3,7 +3,7 @@
 // Also bump it when ANY same-origin static asset changes value at the same URL:
 // `cacheFirst` below never revalidates a hit, so a replaced screenshots/screen-0N.webp
 // would otherwise stay frozen at the old build for every returning visitor.
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const SHELL_CACHE = `wuwacfg-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `wuwacfg-assets-${CACHE_VERSION}`;
 
@@ -19,6 +19,8 @@ const SHELL = [
   './presets.html',
   './troubleshooting.html',
   './fps-lab.html',
+  './wuwa-engine-ini.html',
+  './wuwa-deviceprofiles-ini.html',
   './styles.css',
   './manifest.json',
   './register-sw.js',
