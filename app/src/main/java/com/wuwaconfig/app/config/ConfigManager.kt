@@ -297,67 +297,23 @@ class ConfigManager(
         }
 
     /**
-     * Syncs the game's runtime command-line file (`UE4CommandLine.txt`) so the
-     * C# optimization environment matches the app's toggle.
-     *
-     * On: enabled  → create `UE4CommandLine.txt` containing `-ForceEnableCSharpEnvironment`
-     * Off: disabled → delete `UE4CommandLine.txt` (engine falls back to shipped state)
-     *
-     * The file lives under `GamePaths.UE4_COMMAND_LINE_PATH` (inside the game folder:
-     * `.../files/UE4Game/Client/UE4CommandLine.txt`). Case matters — the engine
-     * reads the flag verbatim from WuWa 3.6 guide.
+     * Legacy no-op kept for callers/settings compatibility. On WuWa 4.0.0+ the
+     * game's Sharphereal C# runtime loads automatically, so
+     * `-ForceEnableCSharpEnvironment` is unnecessary and this method must never
+     * create, modify, or delete `UE4CommandLine.txt`.
      */
-    suspend fun syncForceCSharpEnv(enabled: Boolean): Result<String> =
-        withContext(Dispatchers.IO) {
-            try {
-                // Structured-concurrency: never swallow cancellation.
-                val targetPath = GamePaths.UE4_COMMAND_LINE_PATH
-                if (enabled) {
-                    backend.ensureDirectoryExists(targetPath.substringBeforeLast("/")).getOrThrow()
-                    val content = "${gameProfile().forceCSharpEnvFlag}\n"
-                    val stagingFile = File(context.cacheDir, "UE4CommandLine.txt").apply { writeText(content) }
-                    try {
-                        backend.pushFile(stagingFile.absolutePath, targetPath).getOrThrow()
-                    } finally {
-                        stagingFile.delete()
-                    }
-                    LogRepository.add("ConfigManager: Force C# Environment enabled — created $targetPath", LogLevel.SUCCESS)
-                    Result.success(targetPath)
-                } else {
-                    val result = backend.deleteFile(targetPath)
-                    if (result.isFailure) {
-                        // rm -f is idempotent — shell always returns 0 even if file absent,
-                        // so isFailure means real permission/transport error. Only swallow
-                        // it if we can positively confirm file is already gone (success(false)).
-                        val existsResult = backend.fileExists(targetPath)
-                        if (existsResult.getOrNull() == false) {
-                            LogRepository.add("ConfigManager: Force C# Environment already disabled (no file)", LogLevel.SUCCESS)
-                            return@withContext Result.success(targetPath)
-                        }
-                        // exists true or exists check itself failed -> propagate original delete failure.
-                        throw result.exceptionOrNull() ?: Exception("delete failed: $targetPath")
-                    }
-                    // Verify deletion actually landed (SAF DocumentFile and scoped-storage edge).
-                    val stillExists = backend.fileExists(targetPath).getOrNull() == true
-                    if (stillExists) {
-                        throw Exception("delete reported success but file still exists: $targetPath")
-                    }
-                    LogRepository.add("ConfigManager: Force C# Environment disabled — deleted $targetPath", LogLevel.SUCCESS)
-                    Result.success(targetPath)
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                LogRepository.add("ConfigManager: syncForceCSharpEnv failed: ${e.message}", LogLevel.ERROR)
-                Result.failure(e)
-            }
-        }
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun syncForceCSharpEnv(enabled: Boolean): Result<String> {
+        LogRepository.add(
+            "ConfigManager: C# Environment toggle is legacy (WuWa 4.0+ loads Sharphereal automatically) — no change made",
+            LogLevel.INFO,
+        )
+        return Result.success("C# Environment is legacy on WuWa 4.0.0+ — no changes made")
+    }
 
     /**
-     * Reads the game's runtime command-line file and reports whether the C#
-     * optimization environment is currently enabled. Auto-check: the file may
-     * have been toggled from outside the app (another tool, a manual edit), so
-     * this is the source of truth, not the persisted preference.
+     * Legacy read of the game's runtime command-line file. The C# toggle is no
+     * longer used by the UI on WuWa 4.0.0+; kept for diagnostics.
      *
      * @return `true` if the file contains `-ForceEnableCSharpEnvironment`;
      *         `false` if it's absent, missing, or holds the default uproject path.

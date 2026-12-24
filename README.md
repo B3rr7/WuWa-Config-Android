@@ -51,8 +51,12 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 
 - **Config generator** — writes five INI files (`Engine.ini`, `Scalability.ini`,
   `GameUserSettings.ini`, `DeviceProfiles.ini`, and `Hardware.ini` when that toggle is on)
-  tuned to your chipset across Snapdragon, Dimensity, Exynos and Tensor. Sets
-  `FullscreenMode=0` to dodge the Android windowed-viewport bug.
+  tuned to your chipset across Snapdragon, Dimensity, Exynos and Tensor. 73 built-in
+  device-profile rules target device-specific profiles including `_Lowest` chains; the
+  profile detected in `Client.log` wins over the chipset fallback, and critical
+  DeviceProfiles CVars are mirrored into `Engine.ini [SystemSettings]`, the
+  highest-priority override layer. Sets `FullscreenMode=0` to dodge the Android
+  windowed-viewport bug.
 - **SmartBrain device scoring** — a 0–100 score derived from GPU tier, RAM, resolution,
   Vulkan support, thermal behaviour and logged frame drops, mapped to a recommended preset.
 - **8 quality presets** — `potato` → `cinematic`, each on its own detail rank. Every tier
@@ -73,11 +77,33 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 - **Material calculator** — character and weapon progression costs (level, ascension and
   skill levels) from wiki-sourced lookup tables, with a "Shell Credit" total.
 - **Backup, restore & hash monitor** — automatic pre-write backup, MD5 snapshot/reconcile
-  to survive the game rewriting files under you, and one-tap restore.
+  on pre-4.0 builds (WuWa 4.0.0+ manages `KuroConfigMonitor.hash` itself, so the app
+  skips raw-MD5 refresh/sync instead of overwriting it, and ModifyCount is no longer
+  capped), and one-tap restore.
 - **INI editor & log viewer** — monospace editor with line diff, search and pre-deploy
   hash verification; colour-coded log view with 5 MB rotation.
 - **System agent surface** — 13 read-only [AppFunctions](#appfunctions) so an on-device
   assistant can query presets, analyse logs and read deploy history.
+
+> [!NOTE]
+> **WuWa 4.0.0 notes**
+>
+> - **Device profiles** — 73 built-in rules map detected SoC/GPU strings to
+>   device-specific profiles, including `_Lowest` chains such as
+>   `Android_Adreno6xx_Lowest` → `Android_Lowest` → `Android`. A profile detected in
+>   `Client.log` takes precedence over the chipset fallback, and critical DeviceProfiles
+>   CVars are mirrored into `Engine.ini [SystemSettings]`, which outranks the
+>   DeviceProfile/Scalability layers.
+> - **HD vs SD resource tier** — the game stores `ResourceQualityTier` in
+>   `DeviceStorage.db` (`1` = SD, `2` = HD, `0` = none/invalid) and gates tiers remotely
+>   per device. INI edits and `-krqlv=hd` cannot force HD on unsupported or low-memory
+>   devices; HD resource packs download through the in-game resource update.
+> - **C# runtime** — `-ForceEnableCSharpEnvironment` is legacy and unnecessary on
+>   4.0.0+: Sharphereal loads the C# runtime automatically, so the app's C# toggle is
+>   disabled and its sync never touches `UE4CommandLine.txt`.
+> - **Hash monitor** — on 4.0.0+ the game owns `KuroConfigMonitor.hash` with its own
+>   scheme and `ModifyCount` values (observed `ModifyCount=9`); WuWaConfig skips raw-MD5
+>   refresh/sync rather than clobbering it.
 
 <p align="center">
   <img src="site/screenshots/screen-01.webp?v=1.1.8" width="180" alt="Home screen with backend connection status and quick actions">
@@ -205,6 +231,8 @@ The full option surface is documented in
 | Phone throttling | Set `ReflectionEnvironment=0`, cut dynamic lights and volumetric fog, enable auto-cooling |
 | GPU out of memory crash | Shadow `MaxResolution` 1024, anisotropy 4, `PoolSize` 512, no HD texture packs |
 | Missing or broken textures | Enable `r.HZBOcclusion=1`, mip bias 0–1, raise `PoolSize`, verify DeviceProfiles |
+| HD texture pack rejected / can't enable HD | Device must be HD-capable and not low-memory; `ResourceQualityTier` in `DeviceStorage.db` is remote-gated (`1`=SD, `2`=HD) — INI edits and `-krqlv=hd` cannot force HD. Use the in-game resource update |
+| Hash mismatch warnings after deploy on 4.0.0+ | The game owns `KuroConfigMonitor.hash` with its own scheme — app raw-MD5 refresh/sync is skipped on 4.0.0+; let the game update the file |
 | Stutter / uneven pacing | Lower render scale if CPU-bound, disable VSync, cap MaxFPS to 60 or 120 |
 | Exynos or Mali underperforming | Start one tier below the Snapdragon equivalent; lower shadow and streaming quality |
 | 120 FPS will not unlock | Enable the toggle, verify `r.FramePace.MaxFPS=120`, ensure thermal headroom |
@@ -330,7 +358,7 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── SmartBrain.kt             0–100 device score → recommendPreset()
 │   ├── LogParser.kt              XOR-LUT decrypt, UTF-16/8 detect, battle stats, gacha URLs
 │   ├── ProfileExtractor.kt       reads/decodes Client.log, verifies deployed CVars
-│   ├── HashMonitor.kt            KuroConfigMonitor MD5s, atomic patch, concurrent-write detect
+│   ├── HashMonitor.kt            KuroConfigMonitor MD5s on pre-4.0 (skipped on 4.0.0+), atomic patch, write detect
 │   ├── HashSync.kt               one shared device hash-sync check for deploy + editor
 │   ├── IniHashUtil.kt            extractHash() — pulls one file's hash out of the monitor file
 │   ├── BackupStore.kt            backup CRUD, backup/public dirs, Client.log persistence
@@ -394,7 +422,7 @@ app/src/main/java/com/wuwaconfig/app/
 │   ├── ProfileViewModel.kt       player profile
 │   ├── LogInsightsViewModel.kt   log analysis, SmartBrain, battle stats
 │   ├── IniEditorViewModel.kt     editor document, search, diff
-│   ├── SettingsViewModel.kt      theme, prefs, update state, C# env probe
+│   ├── SettingsViewModel.kt      theme, prefs, update state, legacy C# toggle no-op
 │   ├── ThemeViewModel.kt         theme picker state
 │   ├── CalculatorViewModel.kt    material / progression calculator
 │   ├── CharacterViewModel.kt     Kuro passport login, character selection, builds

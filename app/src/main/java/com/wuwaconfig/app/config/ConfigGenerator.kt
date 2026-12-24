@@ -361,6 +361,23 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
         return DeviceTier.fromTier(isHighEnd, isMid, hasThermalIssues)
     }
 
+    private fun deviceEvaluationForPreset(activePreset: String): Int =
+        when (activePreset) {
+            "potato", "endurance" -> 0
+            "performance", "competitive" -> 1
+            "balanced" -> 2
+            else -> 3
+        }
+
+    private fun qualityExtraLodBias(p: PresetProfile): Int =
+        if (p.q1) {
+            80
+        } else if (p.q0) {
+            200
+        } else {
+            400
+        }
+
     private companion object {
         /** Safety ceiling: a preset may not exceed this multiple of its tier budget. */
         private val grasscullTierCeilingMult: Int
@@ -419,6 +436,7 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
         lines.addAll(buildPerformanceTweaksSection(ctx))
         lines.addAll(buildExperimentalCvarsSection(ctx))
         lines.addAll(buildEnrichmentCvars(p))
+        lines.addAll(buildDeviceProfileMirrorSection(ctx))
         lines.addAll(buildGameModeToaSection(ctx))
         lines.add("[/Script/Engine.StreamingSettings]")
         lines.add("s.TimeLimitExceededMultiplier=1.5")
@@ -1046,6 +1064,29 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
         return out
     }
 
+    /**
+     * Mirrors the critical CVars that only existed in `DeviceProfiles.ini` into
+     * `Engine.ini [SystemSettings]`. On WuWa 4.0.0+, logs show the game selects its
+     * own device profile (for example `Android_Adreno6xx_Lowest`), so the app's
+     * `DeviceProfiles.ini` block is not the active profile; `[SystemSettings]`
+     * still wins priority over DeviceProfile/Scalability/ProjectSetting, so these
+     * values are the ones that actually reach the engine.
+     */
+    private fun buildDeviceProfileMirrorSection(ctx: EngineIniContext): List<String> {
+        val lines =
+            mutableListOf(
+                "; ── DEVICE PROFILE MIRROR (SystemSettings outranks DeviceProfiles) ──",
+                "r.streaming.QualityExtraLODBiasSetting=${qualityExtraLodBias(ctx.p)}",
+                "r.imp.SSMbScaleLod0=0.0",
+                "r.imp.SSMbScaleLod1=0.0",
+                "r.Kuro.MaxFPS.ThirdParty60=1",
+            )
+        if (ctx.opts.unlock120) lines.add("r.Kuro.MaxFPS.ThirdParty120=1")
+        if (ctx.opts.unlockUltra) lines.add("r.Kuro.GraphicsQuality.ThirdPartyUltraEnable=1")
+        lines.add("")
+        return lines
+    }
+
     private fun buildAndroidDeviceProfilesIni(
         p: PresetProfile,
         opts: GeneratorOptions,
@@ -1057,14 +1098,7 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
         val socText =
             listOfNotNull(logInfo.socName, logInfo.socCode, logInfo.cpuName, logInfo.deviceModel)
                 .joinToString(" ").lowercase()
-        val texBias =
-            if (p.q1) {
-                80
-            } else if (p.q0) {
-                200
-            } else {
-                400
-            }
+        val texBias = qualityExtraLodBias(p)
         val charOutline =
             if (p.q1) {
                 1200
@@ -1142,15 +1176,7 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
             val lines =
                 mutableListOf(
                     "; Device tier — follows selected preset, not forced high",
-                    "+CVars=r.Mobile.DeviceEvaluation=${if (activePreset == "potato" || activePreset == "endurance") {
-                        0
-                    } else if (activePreset == "performance" || activePreset == "competitive") {
-                        1
-                    } else if (activePreset == "balanced") {
-                        2
-                    } else {
-                        3
-                    }}",
+                    "+CVars=r.Mobile.DeviceEvaluation=${deviceEvaluationForPreset(activePreset)}",
                     "",
                     "; Texture LOD",
                     "+CVars=r.streaming.QualityExtraLODBiasSetting=$texBias",
@@ -1208,8 +1234,19 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
             return lines.joinToString("\n")
         }
 
-        val profile = chipsetProfile ?: detectedProfile ?: presetBaseProfile
-        val baseProfile = if (chipsetProfile != null || detectedProfile != null) presetBaseProfile else "Android"
+        // The game's own detected profile name always wins: 4.0.0 logs select
+        // device-specific profiles such as Android_Adreno6xx_Lowest, whose parent
+        // chain is Android_Lowest → Android. Only fall back to our chipset regex
+        // mapping when the log gave no usable profile name.
+        val profile = detectedProfile ?: chipsetProfile ?: presetBaseProfile
+        val baseProfile =
+            when {
+                detectedProfile != null ->
+                    if (detectedProfile.endsWith("_Lowest", ignoreCase = true)) "Android_Lowest" else "Android"
+                chipsetProfile != null -> "Android"
+                presetBaseProfile == "Android_Ultra" -> "Android_VeryHigh"
+                else -> "Android"
+            }
 
         val lines =
             mutableListOf<String>().apply {
@@ -1222,6 +1259,7 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
                 add("; SoC: ${logInfo.socName ?: logInfo.cpuName ?: logInfo.socCode ?: "unknown"}")
                 add("; Selected game profile: ${logInfo.deviceProfile ?: "unknown"}")
                 add("; Preset base profile: $presetBaseProfile")
+                add("; BaseProfileName: $baseProfile")
                 add("[$profile DeviceProfile]")
                 add("DeviceType=Android")
                 add("BaseProfileName=$baseProfile")

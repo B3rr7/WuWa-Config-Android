@@ -82,11 +82,22 @@ class GameProfileTest {
     }
 
     @Test
-    fun `flags and caps match the compiled-in defaults`() {
+    fun `flags match the compiled-in defaults`() {
         val p = loadRealAsset()
         assertEquals(GameProfile.DEFAULT_FORCE_CSHARP_FLAG, p.forceCSharpEnvFlag)
-        assertEquals(GameProfile.DEFAULT_HASH_MODIFY_COUNT_CAP, p.hashModifyCountCap)
         assertEquals(GameProfile.DEFAULT_SUPPORTED_FRAME_CAPS, p.supportedFrameCaps)
+        assertTrue("4.0.0 profile must leave the game-owned hash file alone", p.gameManagesHashFile)
+    }
+
+    @Test
+    fun `game-managed hash gate starts at 4_0_0`() {
+        val props = java.util.Properties()
+        props.setProperty("gameVersion", "3.9.0")
+        assertFalse(GameProfile(props).gameManagesHashFile)
+        props.setProperty("gameVersion", "4.0.0")
+        assertTrue(GameProfile(props).gameManagesHashFile)
+        props.setProperty("gameVersion", "4.1.2")
+        assertTrue(GameProfile(props).gameManagesHashFile)
     }
 
     @Test

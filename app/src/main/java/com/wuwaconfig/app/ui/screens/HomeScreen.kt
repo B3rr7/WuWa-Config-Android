@@ -30,7 +30,6 @@ import com.wuwaconfig.app.backend.AccessMethod
 import com.wuwaconfig.app.model.GamePaths
 import com.wuwaconfig.app.model.LogRepository
 import com.wuwaconfig.app.ui.BackupViewModel
-import com.wuwaconfig.app.ui.CSharpEnvState
 import com.wuwaconfig.app.ui.DeployHistoryViewModel
 import com.wuwaconfig.app.ui.MainViewModel
 import com.wuwaconfig.app.ui.SettingsViewModel
@@ -115,12 +114,6 @@ fun HomeScreen(
     val customDeploySuccess by deployHistoryViewModel.customDeploySuccess.collectAsStateWithLifecycle()
     val backupFeedback by backupViewModel.backupFeedback.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    // Hoisted out of the LazyColumn item that renders the C# card. Inside the
-    // item, LaunchedEffect(Unit) was torn down and re-fired every time the card
-    // scrolled out of view and back, re-issuing a DEVICE READ each time.
-    val forceCSharpEnv by settingsViewModel.forceCSharpEnv.collectAsStateWithLifecycle()
-    val csharpState by settingsViewModel.csharpEnvState.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { settingsViewModel.refreshCSharpEnvState() }
 
     // Clear the feedback BEFORE showing: showSnackbar suspends for the full
     // duration, so a second message arriving during that window cancelled this
@@ -737,48 +730,53 @@ fun HomeScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                                 )
                             }
-                            // --- C# Optimization quick toggle ---
-                            run {
-                                val (accent, subtitle) =
-                                    when (csharpState) {
-                                        CSharpEnvState.Enabled -> NeonPurple to "C# ON"
-                                        CSharpEnvState.Disabled -> NeonAmber to "C# OFF"
-                                        CSharpEnvState.Unknown -> NeonPurple to if (forceCSharpEnv) "C# ON*" else "C# OFF*"
-                                    }
-                                ElevatedButton(
-                                    onClick = { settingsViewModel.setForceCSharpEnv(!forceCSharpEnv) },
-                                    modifier = Modifier.fillMaxWidth().height(84.dp),
-                                    enabled = backendStatus.connected && !isApplying,
-                                    shape = RoundedCornerShape(8.dp),
-                                    colors =
-                                        ButtonDefaults.elevatedButtonColors(
-                                            containerColor = accent.copy(alpha = 0.08f),
-                                            contentColor = accent,
-                                        ),
-                                    elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 0.dp),
-                                ) {
-                                    Icon(Icons.Default.Memory, contentDescription = null, modifier = Modifier.size(22.dp))
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
+                            // --- C# Optimization (legacy, disabled) ---
+                            // WuWa 4.0+ loads the Sharphereal C# runtime automatically,
+                            // so the old UE4CommandLine.txt flag is unnecessary. Keep the
+                            // card visible but inert so users see it is no longer needed.
+                            ElevatedButton(
+                                onClick = {},
+                                modifier = Modifier.fillMaxWidth().height(84.dp),
+                                enabled = false,
+                                shape = RoundedCornerShape(8.dp),
+                                colors =
+                                    ButtonDefaults.elevatedButtonColors(
+                                        containerColor = NeonPurple.copy(alpha = 0.08f),
+                                        contentColor = NeonPurple,
+                                        disabledContainerColor = NeonPurple.copy(alpha = 0.05f),
+                                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    ),
+                                elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 0.dp),
+                            ) {
+                                Icon(Icons.Default.Memory, contentDescription = null, modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             "C# Optimization",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                         )
+                                        Spacer(Modifier.width(6.dp))
                                         Text(
-                                            "UE4CommandLine.txt — -ForceEnableCSharpEnvironment",
+                                            "Legacy",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            fontWeight = FontWeight.Bold,
+                                            color = NeonAmber,
                                         )
                                     }
-                                    Spacer(Modifier.width(8.dp))
                                     Text(
-                                        subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = accent,
+                                        "Not needed in WuWa 4.0+ — Sharphereal C# runtime loads automatically.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                                     )
                                 }
+                                Spacer(Modifier.width(8.dp))
+                                Switch(
+                                    checked = false,
+                                    onCheckedChange = null,
+                                    enabled = false,
+                                )
                             }
                             if (isApplying) {
                                 // Deploy-in-flight beat: the beacon motif without a

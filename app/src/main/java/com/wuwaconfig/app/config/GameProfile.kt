@@ -86,6 +86,30 @@ class GameProfile internal constructor(
      */
     fun isCvarDbStaleFor(installedVersionCode: Int): Boolean = installedVersionCode > minCvarDbVersionCode
 
+    /**
+     * True from WuWa 4.0.0 onward. The game owns `KuroConfigMonitor.hash` with
+     * its own hash scheme and writes `ModifyCount` values past the old cap
+     * (observed `ModifyCount=9`), so app-side raw-MD5 refreshes must be skipped
+     * rather than overwriting the game's file.
+     */
+    val gameManagesHashFile: Boolean get() = isVersionAtLeast(gameVersion, 4, 0, 0)
+
+    private fun isVersionAtLeast(
+        version: String,
+        major: Int,
+        minor: Int,
+        patch: Int,
+    ): Boolean {
+        val parts = version.split('.', '-', '_').mapNotNull { it.trim().toIntOrNull() }
+        if (parts.isEmpty()) return isVersionAtLeast(DEFAULT_GAME_VERSION, major, minor, patch)
+        val vMajor = parts.getOrElse(0) { 0 }
+        val vMinor = parts.getOrElse(1) { 0 }
+        val vPatch = parts.getOrElse(2) { 0 }
+        return vMajor > major ||
+            (vMajor == major && vMinor > minor) ||
+            (vMajor == major && vMinor == minor && vPatch >= patch)
+    }
+
     // ── paths ──
 
     val targetPackage: String get() = str(KEY_PACKAGE, DEFAULT_PACKAGE)
@@ -115,8 +139,6 @@ class GameProfile internal constructor(
     // ── game flags / caps ──
 
     val forceCSharpEnvFlag: String get() = str(KEY_FORCE_CSHARP_FLAG, DEFAULT_FORCE_CSHARP_FLAG)
-
-    val hashModifyCountCap: Int get() = int(KEY_HASH_MODIFY_COUNT_CAP, DEFAULT_HASH_MODIFY_COUNT_CAP)
 
     // ── gacha economy ──
 
@@ -224,7 +246,6 @@ class GameProfile internal constructor(
         private const val KEY_LOCAL_STORAGE_TABLE = "localStorageTable"
         private const val KEY_DEVICE_STORAGE_TABLE = "deviceStorageTable"
         private const val KEY_FORCE_CSHARP_FLAG = "forceCSharpEnvFlag"
-        private const val KEY_HASH_MODIFY_COUNT_CAP = "hashModifyCountCap"
         private const val KEY_HARD_PITY = "hardPity"
         private const val KEY_SOFT_PITY_START = "softPityStart"
         private const val KEY_SOFT_PITY_RATE = "softPityRateAtThreshold"
@@ -264,7 +285,6 @@ class GameProfile internal constructor(
         const val DEFAULT_LOCAL_STORAGE_TABLE = "LocalStorage"
         const val DEFAULT_DEVICE_STORAGE_TABLE = "LocalStorage"
         const val DEFAULT_FORCE_CSHARP_FLAG = "-ForceEnableCSharpEnvironment"
-        const val DEFAULT_HASH_MODIFY_COUNT_CAP = 8
         const val DEFAULT_HARD_PITY = 80
         const val DEFAULT_SOFT_PITY_START = 66
         const val DEFAULT_SOFT_PITY_RATE = 0.15

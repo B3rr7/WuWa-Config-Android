@@ -5,6 +5,7 @@ import android.os.Environment
 import com.wuwaconfig.app.backend.AccessBackend
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -23,6 +24,7 @@ private class FakeBackend : AccessBackend {
     val pushed = java.util.concurrent.ConcurrentLinkedQueue<String>()
     var ensureOk: Boolean = true
     var exists: Boolean = false
+    var deleteCalls: Int = 0
 
     override suspend fun connect(): Result<Unit> = Result.success(Unit)
 
@@ -55,7 +57,10 @@ private class FakeBackend : AccessBackend {
         targetPath: String,
     ): Result<String> = Result.success("ok")
 
-    override suspend fun deleteFile(path: String): Result<Unit> = Result.success(Unit)
+    override suspend fun deleteFile(path: String): Result<Unit> {
+        deleteCalls += 1
+        return Result.success(Unit)
+    }
 }
 
 class ConfigManagerTest {
@@ -112,6 +117,19 @@ class ConfigManagerTest {
             val result = manager().cleanConfigFiles { }
             assertTrue(result.isSuccess)
             assertTrue(result.getOrThrow().contains("already clean"))
+        }
+
+    @Test
+    fun `syncForceCSharpEnv is a no-op that never touches UE4CommandLine`() =
+        runBlocking {
+            // ensureOk=false would make an enable path fail; deleteCalls would catch a disable path.
+            backend.ensureOk = false
+            val on = manager().syncForceCSharpEnv(true)
+            assertTrue("legacy toggle should report success without device writes", on.isSuccess)
+            val off = manager().syncForceCSharpEnv(false)
+            assertTrue("legacy toggle should report success without device writes", off.isSuccess)
+            assertTrue("must not push any file", backend.pushed.isEmpty())
+            assertEquals("must not delete UE4CommandLine.txt", 0, backend.deleteCalls)
         }
 
     // ── pushSingleFile restricted-CVar strip (P0-2) ──

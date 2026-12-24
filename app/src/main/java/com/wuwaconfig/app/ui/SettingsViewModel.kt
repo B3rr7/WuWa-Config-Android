@@ -5,10 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wuwaconfig.app.BuildConfig
 import com.wuwaconfig.app.WuWaConfigApp
-import com.wuwaconfig.app.config.ConfigManager
 import com.wuwaconfig.app.update.UpdateManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 sealed interface UpdateState {
@@ -35,15 +32,6 @@ sealed interface UpdateState {
     data class Error(val message: String) : UpdateState
 }
 
-/** Live state of the game's C# optimization environment (auto-checked). */
-sealed interface CSharpEnvState {
-    data object Enabled : CSharpEnvState
-
-    data object Disabled : CSharpEnvState
-
-    data object Unknown : CSharpEnvState
-}
-
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val app =
         application as? WuWaConfigApp
@@ -52,7 +40,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val deployHistoryEnabled: StateFlow<Boolean> = app.deployHistoryEnabled
     val colorfulUi: StateFlow<Boolean> = app.colorfulUi
     val hashMonitorEnabled: StateFlow<Boolean> = app.hashMonitorEnabled
-    val forceCSharpEnv: StateFlow<Boolean> = app.forceCSharpEnv
 
     // Read by MainActivity, which feeds them into LocalBackgroundSettings so
     // GradientBackground no longer has to reach for the app singleton itself.
@@ -60,23 +47,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val backgroundVideoUri: StateFlow<String?> = app.backgroundVideoUri
     val backgroundOpacity: StateFlow<Float> = app.backgroundOpacity
 
-    private val configManager: ConfigManager by lazy {
-        ConfigManager(getApplication(), { app.backend }, { null })
-    }
-
-    /**
-     * Live read of the game's command-line file. Auto-checked on Settings open so
-     * the card reflects reality even if the file was changed outside the app.
-     */
-    private val _csharpEnvState = MutableStateFlow<CSharpEnvState>(CSharpEnvState.Unknown)
-    val csharpEnvState: StateFlow<CSharpEnvState> = _csharpEnvState.asStateFlow()
-
     private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val updateState: StateFlow<UpdateState> = _updateState.asStateFlow()
-
-    private val ops get() = app.deviceOps
-
-    private var csharpEnvJob: Job? = null
 
     fun setDeployHistoryEnabled(enabled: Boolean) = app.setDeployHistoryEnabled(enabled)
 
@@ -85,52 +57,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setHashMonitorEnabled(enabled: Boolean) = app.setHashMonitorEnabled(enabled)
 
     /**
-     * Toggles the game's runtime C# optimization environment. Preference is
-     * persisted optimistically; if the file operation fails the live state is
-     * refreshed and the preference is reverted so toggle and game state stay in
-     * sync (critical for disable path — user must not see OFF while file still
-     * exists due to permission/transport error).
-     *
-     * Serialised through [DeviceOps] and guarded by [csharpEnvJob]: two rapid
-     * taps used to race on the filesystem, and a concurrent deploy could
-     * interleave a device write mid-toggle.
+     * Legacy no-op. On WuWa 4.0.0+ Sharphereal's C# runtime loads automatically;
+     * `-ForceEnableCSharpEnvironment` in `UE4CommandLine.txt` is not needed and
+     * the legacy toggle must never write to the game's command-line file or
+     * change any persisted preference.
      */
-    fun setForceCSharpEnv(enabled: Boolean) {
-        if (csharpEnvJob?.isActive == true) return
-        csharpEnvJob =
-            ops.launchBackendOp(managesBusyFlag = false) {
-                // The optimistic pref write lives INSIDE the locked block: if the
-                // request is dropped on the busy path, nothing must be written at
-                // all, or the toggle would show ON with the file untouched.
-                app.setForceCSharpEnv(enabled)
-                withContext(Dispatchers.IO) {
-                    val result = configManager.syncForceCSharpEnv(enabled)
-                    if (result.isFailure) {
-                        // Revert preference — file didn't move, don't lie to UI.
-                        app.setForceCSharpEnv(!enabled)
-                    }
-                }
-                // Always refresh live game state after the file operation settles.
-                refreshCSharpEnvState()
-            }
-    }
-
-    /**
-     * Auto-check: reads the game's UE4CommandLine.txt and reports the live state.
-     * - [CSharpEnvState.Enabled]  → file contains -ForceEnableCSharpEnvironment (C# is on)
-     * - [CSharpEnvState.Disabled] → absent / default uproject path (old JS path)
-     * - [CSharpEnvState.Unknown]  → file unreadable (no backend, permission denied, etc.)
-     */
-    fun refreshCSharpEnvState() {
-        viewModelScope.launch(Dispatchers.IO) {
-            _csharpEnvState.value =
-                when (configManager.readForceCSharpEnv().getOrNull()) {
-                    true -> CSharpEnvState.Enabled
-                    false -> CSharpEnvState.Disabled
-                    null -> CSharpEnvState.Unknown
-                }
-        }
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun setForceCSharpEnv(enabled: Boolean) = Unit
 
     fun setBackgroundImageUri(uri: String?) {
         app.backgroundImageUri.value = uri

@@ -231,6 +231,8 @@
 </tbody>
 </table>
 </div>
+<p class="reveal">73 built-in device-profile rules target these device-specific profiles plus game-detected <code>_Lowest</code> variants (for example <code>Android_Adreno6xx_Lowest</code> with <code>BaseProfileName=Android_Lowest</code>). The profile detected in <code>Client.log</code> takes precedence over the chipset mapping; on WuWa 4.0.0+ critical DeviceProfiles CVars are also mirrored into <code>Engine.ini [SystemSettings]</code>, the highest-priority override layer.</p>
+<p class="reveal">HD/SD texture tiers are separate from these presets: the game stores <code>ResourceQualityTier</code> in <code>DeviceStorage.db</code> (<code>1</code> = SD, <code>2</code> = HD, <code>0</code> = none/invalid) and gates them remotely per device. No preset, INI edit or <code>-krqlv=hd</code> can force HD on unsupported or low-memory devices.</p>
 <div class="subhead reveal">Sample Engine.ini — Balanced preset</div>
 <div aria-label="Sample Engine.ini output" class="code-card reveal" role="region">
 <div class="code-bar">

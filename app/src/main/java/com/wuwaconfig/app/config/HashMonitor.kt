@@ -23,6 +23,11 @@ import java.util.Locale
 /**
  * Owns the KuroConfigMonitor hash file: computing per-file MD5s, atomically
  * patching/verifying the hash file, and detecting concurrent game writes.
+ *
+ * WuWa 4.0.0+ owns this file itself with a non-MD5 hash scheme and its own
+ * `ModifyCount` values (observed 9), so [refreshConfigHashes] and
+ * [reconcileAfterModify] are deliberate no-ops for those builds — writing raw
+ * MD5s would clobber the game's file and flag drift on every launch.
  */
 class HashMonitor(
     private val context: Context,
@@ -30,6 +35,8 @@ class HashMonitor(
     // Injected so the toggle can be stubbed in unit tests without standing up
     // WuWaConfigApp.instance (a lateinit that is null in a headless process).
     private val hashMonitorEnabled: () -> Boolean = { WuWaConfigApp.instance.hashMonitorEnabled.value },
+    // Injected so tests can pin pre-4.0 legacy vs 4.0+ game-managed behaviour.
+    private val profileProvider: () -> GameProfile = { gameProfile() },
 ) {
     // A single app-wide mutex serializes all hash-file writes. ConfigManager
     // instances are created per-ViewModel, but every instance stages to the
@@ -174,15 +181,18 @@ class HashMonitor(
     }
 
     suspend fun refreshConfigHashes(incrementModifyCount: Boolean = false): Result<String> {
-        // The game's own ceiling for ModifyCount. Clamping to a value the engine
-        // does not expect risks it treating the hash file as tampered, so it is
-        // read from the game profile rather than hardcoded here.
-        val cap = gameProfile().hashModifyCountCap
         if (!hashMonitorEnabled()) {
             LogRepository.add("ConfigManager: HashMonitor disabled — skipping hash sync", LogLevel.WARNING)
             // Success, but unambiguous: nothing was written and the drift detector is
             // OFF, so callers must not read this as "hashes verified in sync".
             return Result.success("Hash sync NOT performed: HashMonitor is disabled (drift detection is off)")
+        }
+        if (profileProvider().gameManagesHashFile) {
+            val message =
+                "Hash sync skipped: WuWa 4.0.0+ manages KuroConfigMonitor.hash itself " +
+                    "(raw-MD5 refresh disabled)"
+            LogRepository.add("ConfigManager: $message", LogLevel.INFO)
+            return Result.success(message)
         }
         if (backend is SafBackend) {
             // SAF cannot run `mv` (no shell), so the hash file is never written here.
@@ -229,8 +239,11 @@ class HashMonitor(
                         val hash = hashResult.getOrThrow()
 
                         val (prevCount, prevTime) = previousCounts(existingLines, name)
-                        val baseCount = (prevCount?.coerceIn(0, cap)) ?: 0
-                        val displayCount = if (incrementModifyCount) minOf(baseCount + 1, cap) else baseCount
+                        // Never clamp ModifyCount: the game itself increments above the
+                        // old hardcoded cap (observed ModifyCount=9 on 4.0.0), and clamping
+                        // downward risks the engine treating the hash file as tampered.
+                        val baseCount = (prevCount ?: 0).coerceAtLeast(0)
+                        val displayCount = if (incrementModifyCount) baseCount + 1 else baseCount
                         updates[name] =
                             mapOf(
                                 "Hash" to hash,
@@ -315,6 +328,10 @@ class HashMonitor(
         }
 
     suspend fun reconcileAfterModify(snapshot: HashFileSnapshot?): Result<String> {
+        if (profileProvider().gameManagesHashFile) {
+            // The game owns the file on 4.0.0+; do not compare/rewrite raw MD5s.
+            return refreshConfigHashes()
+        }
         if (snapshot == null) {
             LogRepository.add("ConfigManager: no snapshot — full refresh", LogLevel.WARNING)
             return refreshConfigHashes()

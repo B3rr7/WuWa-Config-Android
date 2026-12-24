@@ -224,6 +224,71 @@ class ConfigGeneratorTest {
     }
 
     @Test
+    fun `detected game device profile outranks the chipset fallback and keeps its chain`() {
+        val result =
+            generator.generateWithCorePaths(
+                preset = "balanced",
+                opts = defaultOpts,
+                corePaths = emptyList(),
+                logInfo =
+                    LogInfo(
+                        gpu = "Adreno 618",
+                        socName = "SM7150",
+                        deviceProfile = "Android_Adreno6xx_Lowest",
+                    ),
+            )
+        val dp = result.ini.deviceProfiles
+        assertTrue(
+            "detected profile must win over chipset mapping, got:\n$dp",
+            dp.contains("+DeviceProfileNameAndTypes=Android_Adreno6xx_Lowest,Android"),
+        )
+        assertTrue(
+            "Android_*_Lowest profiles must inherit Android_Lowest, got:\n$dp",
+            dp.contains("BaseProfileName=Android_Lowest"),
+        )
+        assertFalse("must not force preset base Android_Mid", dp.contains("BaseProfileName=Android_Mid"))
+    }
+
+    @Test
+    fun `detected non-lowest profile uses the Android base chain`() {
+        val result =
+            generator.generateWithCorePaths(
+                preset = "ultra",
+                opts = defaultOpts,
+                corePaths = emptyList(),
+                logInfo =
+                    LogInfo(
+                        gpu = "Adreno 750",
+                        socName = "SM8650",
+                        deviceProfile = "Android_Adreno7xx",
+                    ),
+            )
+        val dp = result.ini.deviceProfiles
+        assertTrue(dp.contains("+DeviceProfileNameAndTypes=Android_Adreno7xx,Android"))
+        assertTrue(dp.contains("BaseProfileName=Android"))
+        assertFalse(dp.contains("BaseProfileName=Android_Ultra"))
+    }
+
+    @Test
+    fun `engine mirrors device-profile-only CVars into SystemSettings`() {
+        val result =
+            generator.generateWithCorePaths(
+                preset = "balanced",
+                opts = defaultOpts.copy(unlock120 = true, unlockUltra = true),
+                corePaths = emptyList(),
+                logInfo = LogInfo(),
+            )
+        val engine = result.ini.engine
+        // Balanced has detail=4 (q1) → QualityExtraLODBiasSetting=80.
+        assertTrue(engine.contains("r.streaming.QualityExtraLODBiasSetting=80"))
+        assertTrue(engine.contains("r.imp.SSMbScaleLod0=0.0"))
+        assertTrue(engine.contains("r.imp.SSMbScaleLod1=0.0"))
+        assertTrue(engine.contains("r.Kuro.MaxFPS.ThirdParty60=1"))
+        assertTrue(engine.contains("r.Kuro.MaxFPS.ThirdParty120=1"))
+        assertTrue(engine.contains("r.Kuro.GraphicsQuality.ThirdPartyUltraEnable=1"))
+    }
+
+    @Test
     fun `generateWithCorePaths with high-end GPU sets high-end tier values`() {
         val logInfo = LogInfo(gpu = "Adreno 750")
         val result =

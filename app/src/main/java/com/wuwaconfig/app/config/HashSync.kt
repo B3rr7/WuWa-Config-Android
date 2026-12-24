@@ -13,11 +13,13 @@ import com.wuwaconfig.app.model.LogRepository
  *
  * Contract: [syncIfNeeded] returns `true` when the device hashes were out of
  * sync and a refresh was performed (or attempted); `false` when everything
- * already matched.
+ * already matched, or when WuWa 4.0.0+ owns the hash file itself and the
+ * raw-MD5 sync is intentionally skipped.
  */
 class HashSync(
     private val backendProvider: () -> AccessBackend,
     private val configManager: ConfigManager,
+    private val profileProvider: () -> GameProfile = { gameProfile() },
 ) {
     private fun log(
         message: String,
@@ -30,6 +32,10 @@ class HashSync(
 
     suspend fun syncIfNeeded(): Boolean {
         log("Hash sync: checking device config hashes...")
+        if (profileProvider().gameManagesHashFile) {
+            log("Hash sync: skipped — WuWa 4.0.0+ manages KuroConfigMonitor.hash itself (app raw-MD5 sync disabled)")
+            return false
+        }
         val hashContent = backend.readFile(GamePaths.HASH_MONITOR_PATH).getOrDefault("")
         if (hashContent.isBlank()) {
             log("Hash sync: no hash file found, creating fresh...")

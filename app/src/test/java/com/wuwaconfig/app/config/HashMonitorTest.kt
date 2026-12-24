@@ -87,6 +87,8 @@ class HashMonitorTest {
     private lateinit var backend: FakeHashBackend
     private lateinit var monitor: HashMonitor
 
+    private fun profile(version: String): GameProfile = GameProfile(java.util.Properties().apply { setProperty("gameVersion", version) })
+
     @Before
     fun setup() {
         backend = FakeHashBackend()
@@ -95,7 +97,9 @@ class HashMonitorTest {
         context = Mockito.mock(Context::class.java)
         Mockito.`when`(context.cacheDir).thenReturn(cacheDir)
         // Always enabled so the toggle doesn't short-circuit the test path.
-        monitor = HashMonitor(context, backend) { true }
+        // Legacy 3.9 profile preserves the raw-MD5 refresh behaviour under test;
+        // 4.0.0+ is game-managed and covered separately below.
+        monitor = HashMonitor(context, backend, { true }) { profile("3.9.0") }
     }
 
     @After
@@ -214,7 +218,7 @@ class HashMonitorTest {
             val result = monitor.refreshConfigHashes(incrementModifyCount = true)
             assertTrue(result.isSuccess)
             val out = backend.hashFileContent.toString()
-            // Capped at 8: 3 + 1 = 4.
+            // 3 + 1 = 4; legacy ModifyCount increments normally.
             assertTrue("ModifyCount should be 4 after increment", out.contains("ModifyCount=4"))
             // Hash is recomputed from the (fake) file content.
             assertTrue("Hash should be refreshed", out.contains("Hash=") && !out.contains("Hash=oldhash"))
@@ -223,21 +227,44 @@ class HashMonitorTest {
         }
 
     @Test
-    fun `refreshConfigHashes caps ModifyCount at 8`() =
+    fun `refreshConfigHashes does not cap ModifyCount above 8`() =
         runBlocking {
             backend.setHashFile(
                 """
                 [Engine.ini]
-                ModifyCount=7
+                ModifyCount=9
                 LastModifiedTime=2024-01-01 00:00:00
                 """.trimIndent(),
             )
             monitor.refreshConfigHashes(incrementModifyCount = true)
             val out = backend.hashFileContent.toString()
-            // 7 + 1 = 8, and never exceeds the cap.
-            assertTrue("ModifyCount should be capped at 8", out.contains("ModifyCount=8"))
-            // The cap must not silently roll over to 9+.
-            assertTrue("ModifyCount must not exceed 8", !Regex("ModifyCount=9").containsMatchIn(out))
+            // The game itself writes ModifyCount=9 on 4.0.0; never clamp or wrap.
+            assertTrue("ModifyCount should increment to 10", out.contains("ModifyCount=10"))
+        }
+
+    @Test
+    fun `4_0_0 leaves the game-owned hash file untouched`() =
+        runBlocking {
+            val seed =
+                """
+                [Engine.ini]
+                Hash=game-owned-hash
+                ModifyCount=9
+                LastModifiedTime=2026-01-01 00:00:00
+                """.trimIndent() + "\n"
+            backend.setHashFile(seed)
+            val gameManaged = HashMonitor(context, backend, { true }) { profile("4.0.0") }
+
+            val refresh = gameManaged.refreshConfigHashes(incrementModifyCount = true)
+            assertTrue(refresh.isSuccess)
+            assertTrue(refresh.getOrThrow().contains("skipped"))
+            assertEquals("refresh must not rewrite the game hash file", seed, backend.hashFileContent.toString())
+            assertTrue("refresh must not read config bytes", backend.readFileBytesCallCount.isEmpty())
+
+            val reconcile = gameManaged.reconcileAfterModify(HashMonitor.HashFileSnapshot(seed, 0L))
+            assertTrue(reconcile.isSuccess)
+            assertEquals("reconcile must not rewrite the game hash file", seed, backend.hashFileContent.toString())
+            assertTrue("reconcile must not read config bytes", backend.readFileBytesCallCount.isEmpty())
         }
 
     @Test
@@ -258,7 +285,7 @@ class HashMonitorTest {
     @Test
     fun `disabled toggle skips the sync entirely`() =
         runBlocking {
-            val disabled = HashMonitor(context, backend) { false }
+            val disabled = HashMonitor(context, backend, hashMonitorEnabled = { false }) { profile("3.9.0") }
             backend.setHashFile("[Engine.ini]\nModifyCount=2\n")
             val result = disabled.refreshConfigHashes()
             assertTrue(result.isSuccess)

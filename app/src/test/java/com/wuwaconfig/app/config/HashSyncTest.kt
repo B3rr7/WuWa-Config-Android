@@ -103,10 +103,13 @@ private class SyncFakeBackend : AccessBackend {
 class HashSyncTest {
     private lateinit var backend: SyncFakeBackend
 
+    private fun legacyProfile(): GameProfile = GameProfile(java.util.Properties().apply { setProperty("gameVersion", "3.9.0") })
+
     private fun sync(
         configManager: ConfigManager = mockConfigManager(),
         provider: () -> AccessBackend = { backend },
-    ) = HashSync(provider, configManager)
+        profileProvider: () -> GameProfile = { legacyProfile() },
+    ) = HashSync(provider, configManager, profileProvider)
 
     private fun mockConfigManager(): ConfigManager {
         val cm = Mockito.mock(ConfigManager::class.java)
@@ -128,10 +131,13 @@ class HashSyncTest {
         return ctx
     }
 
-    private fun newSync(cm: ConfigManager = mockConfigManager()): HashSync {
+    private fun newSync(
+        cm: ConfigManager = mockConfigManager(),
+        profileProvider: () -> GameProfile = { legacyProfile() },
+    ): HashSync {
         backend = SyncFakeBackend()
         backend.seedAllFiles("stable-body")
-        return HashSync({ backend }, cm)
+        return HashSync({ backend }, cm, profileProvider)
     }
 
     // ─────────── nothing to do ───────────
@@ -304,5 +310,27 @@ class HashSyncTest {
             val s = newSync()
             backend.hashFileContent = backend.hashFileMatchingCurrent()
             assertFalse(s.syncIfNeeded())
+        }
+
+    // ─────────── 4.0.0 game-managed hash file ───────────
+
+    @Test
+    fun `4_0_0 skips raw-MD5 sync and leaves the game hash file untouched`() =
+        runBlocking {
+            val cm = mockConfigManager()
+            val gameManaged =
+                GameProfile(java.util.Properties().apply { setProperty("gameVersion", "4.0.0") })
+            val s = newSync(cm) { gameManaged }
+            // Even a mismatched/blank hash file must not trigger app raw-MD5 rewriting.
+            backend.hashFileContent = "[Engine.ini]\nHash=game-owned\nModifyCount=9\n"
+
+            assertFalse(s.syncIfNeeded())
+            assertTrue("no config bytes may be read", backend.readBytesCalls.isEmpty())
+            assertEquals(
+                "hash file must remain byte-identical",
+                "[Engine.ini]\nHash=game-owned\nModifyCount=9\n",
+                backend.hashFileContent,
+            )
+            Mockito.verifyNoInteractions(cm)
         }
 }
