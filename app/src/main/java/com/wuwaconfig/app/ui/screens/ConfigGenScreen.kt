@@ -3,14 +3,15 @@ package com.wuwaconfig.app.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -342,8 +344,28 @@ fun ConfigGenScreen(
                     GlassCard(accentColor = tint(NeonAmber)) {
                         GlassCardHeader("Tuning", tint(NeonAmber))
                         Spacer(Modifier.height(8.dp))
-                        GeneratorSwitch("Advanced per-device tuning", useAdvancedGen, onCheckedChange = { useAdvancedGen = it }, accentColor = tint(NeonAmber))
-                        GeneratorSwitch("CVar optimization (comment out defaults)", optimizeWithCvarDb, onCheckedChange = { optimizeWithCvarDb = it }, accentColor = tint(NeonGreen))
+                        GeneratorSwitch(
+                            "Advanced per-device tuning",
+                            useAdvancedGen,
+                            onCheckedChange = { useAdvancedGen = it },
+                            accentColor = tint(NeonAmber),
+                            details =
+                                ToggleDetails(
+                                    enabled = "CvarOptimizer derives the profile from the detected SoC, RAM, GPU and Client.log signals instead of the fixed preset table.",
+                                    disabled = "Uses the selected preset's fixed tuning profile.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "CVar optimization (comment out defaults)",
+                            optimizeWithCvarDb,
+                            onCheckedChange = { optimizeWithCvarDb = it },
+                            accentColor = tint(NeonGreen),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Comments out generated CVars whose values already match the game's defaults, keeping the config minimal.",
+                                    disabled = "Writes every generated CVar unchanged, including CVars that match game defaults.",
+                                ),
+                        )
                     }
                 }
 
@@ -373,20 +395,155 @@ fun ConfigGenScreen(
                 item(key = "options") {
                     GlassCard(accentColor = tint(NeonGreen)) {
                         GlassCardHeader("Options", tint(NeonGreen))
+                        Text(
+                            "Tap to toggle · long-press for details",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Spacer(Modifier.height(8.dp))
-                        GeneratorSwitch("120 FPS unlock", unlock120, onCheckedChange = { unlock120 = it }, accentColor = tint(NeonGreen))
-                        GeneratorSwitch("Ultra quality unlock", unlockUltra, onCheckedChange = { unlockUltra = it }, accentColor = tint(NeonPurple))
-                        GeneratorSwitch("VSync", vsync, onCheckedChange = { vsync = it }, accentColor = tint(NeonBlue))
-                        GeneratorSwitch("Auto cooling", cooling, onCheckedChange = { cooling = it }, accentColor = tint(NeonCyan))
-                        GeneratorSwitch("Force Vulkan safety CVars", vulkan, onCheckedChange = { vulkan = it }, accentColor = tint(NeonBlue))
-                        GeneratorSwitch("HZB occlusion", hzb, onCheckedChange = { hzb = it }, accentColor = tint(NeonCyan))
-                        GeneratorSwitch("Disable fog", fog, onCheckedChange = { fog = it }, accentColor = tint(NeonBlue))
-                        GeneratorSwitch("Disable chromatic aberration", ca, onCheckedChange = { ca = it }, accentColor = tint(NeonPink))
-                        GeneratorSwitch("Disable toon outlines", disableOutline, onCheckedChange = { disableOutline = it }, accentColor = tint(NeonPurple))
-                        GeneratorSwitch("Disable radial blur", disableRadialBlur, onCheckedChange = { disableRadialBlur = it }, accentColor = tint(NeonCyan))
-                        GeneratorSwitch("Disable bloom", disableBloom, onCheckedChange = { disableBloom = it }, accentColor = tint(NeonAmber))
-                        GeneratorSwitch("Disable auto exposure", disableAutoExposure, onCheckedChange = { disableAutoExposure = it }, accentColor = tint(NeonGreen))
-                        GeneratorSwitch("Disable SSR/reflections", disableSSR, onCheckedChange = { disableSSR = it }, accentColor = tint(NeonBlue))
+                        GeneratorSwitch(
+                            "120 FPS unlock",
+                            unlock120,
+                            onCheckedChange = { unlock120 = it },
+                            accentColor = tint(NeonGreen),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Writes r.Kuro.MaxFPS.ThirdParty120=1 to DeviceProfiles.ini and Engine.ini [SystemSettings], raising the frame-pace ceiling to 120 FPS on capable displays.",
+                                    disabled = "Leaves the 120 FPS third-party cap off; the game keeps its default 60 FPS frame-pace path.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Ultra quality unlock",
+                            unlockUltra,
+                            onCheckedChange = { unlockUltra = it },
+                            accentColor = tint(NeonPurple),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Writes r.Kuro.GraphicsQuality.ThirdPartyUltraEnable=1 to DeviceProfiles.ini and Engine.ini [SystemSettings], unlocking the Ultra graphics tier.",
+                                    disabled = "Leaves the third-party Ultra quality gate off.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "VSync",
+                            vsync,
+                            onCheckedChange = { vsync = it },
+                            accentColor = tint(NeonBlue),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.VSync=1 and bUseVSync=True; frame presentation waits for display refresh to prevent tearing, at the cost of some added latency.",
+                                    disabled = "Sets r.VSync=0 and bUseVSync=False; the game presents frames immediately, trading possible tearing for lower latency.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Auto cooling",
+                            cooling,
+                            onCheckedChange = { cooling = it },
+                            accentColor = tint(NeonCyan),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.Kuro.AutoCoolEnable=1 and r.Kuro.AutoCoolUIEnable=1 so the game can lower quality automatically when the device gets hot.",
+                                    disabled = "Sets both to 0, disabling the game's automatic thermal throttling; the generator may still force it back on when Client.log reports thermal issues.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Force Vulkan safety CVars",
+                            vulkan,
+                            onCheckedChange = { vulkan = it },
+                            accentColor = tint(NeonBlue),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Always emits the Vulkan safety CVars (r.Vulkan.RobustBufferAccess=1, DescriptorSetLayoutMode=2, PipelineLRUCapactiy=128), even when Vulkan was not detected in Client.log.",
+                                    disabled = "Emits the Vulkan safety CVars only when Client.log reports Vulkan; otherwise the section is skipped.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "HZB occlusion",
+                            hzb,
+                            onCheckedChange = { hzb = it },
+                            accentColor = tint(NeonCyan),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.HZBOcclusion=1 so the GPU skips rendering geometry hidden behind other objects.",
+                                    disabled = "Sets r.HZBOcclusion=0, disabling hierarchical Z occlusion culling.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Disable fog",
+                            fog,
+                            onCheckedChange = { fog = it },
+                            accentColor = tint(NeonBlue),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.Fog=0 and r.KuroVolumeCloudEnable=0, removing distance fog and volumetric clouds.",
+                                    disabled = "Sets r.Fog=1 and r.KuroVolumeCloudEnable=1, keeping the game's fog and volumetric clouds enabled.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Chromatic aberration",
+                            ca,
+                            onCheckedChange = { ca = it },
+                            accentColor = tint(NeonPink),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.SceneColorFringeQuality=1, keeping the lens-edge colour fringing post effect.",
+                                    disabled = "Sets r.SceneColorFringeQuality=0, removing chromatic aberration for a cleaner image.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Disable toon outlines",
+                            disableOutline,
+                            onCheckedChange = { disableOutline = it },
+                            accentColor = tint(NeonPurple),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.Mobile.OutlineScale=0, removing the toon outline pass from characters and objects.",
+                                    disabled = "Uses the preset's outline scale (1.1–1.3), keeping the cel-shaded outline look.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Disable radial blur",
+                            disableRadialBlur,
+                            onCheckedChange = { disableRadialBlur = it },
+                            accentColor = tint(NeonCyan),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.Kuro.RadialBlur.MobileIntensityScalar=0, disabling speed and camera radial blur.",
+                                    disabled = "Uses the preset's radial blur intensity (0.6–0.9).",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Disable bloom",
+                            disableBloom,
+                            onCheckedChange = { disableBloom = it },
+                            accentColor = tint(NeonAmber),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.BloomQuality=0, r.Kuro.KuroBloomEnable=0 and r.Kuro.KuroEnableFFTBloom=0, removing the bloom glow pass.",
+                                    disabled = "Uses the preset's bloom quality (1–4) and keeps Kuro bloom enabled.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Disable auto exposure",
+                            disableAutoExposure,
+                            onCheckedChange = { disableAutoExposure = it },
+                            accentColor = tint(NeonGreen),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Sets r.Kuro.AutoExposure=0, fixing exposure instead of letting the game adapt brightness.",
+                                    disabled = "Sets r.Kuro.AutoExposure=1, letting the game adjust exposure automatically.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Disable SSR/reflections",
+                            disableSSR,
+                            onCheckedChange = { disableSSR = it },
+                            accentColor = tint(NeonBlue),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Zeros r.Mobile.WaterSSR, WaterSSRStep, r.Mobile.SSR, SceneObjMobileSSR and r.Kuro.EnablePlanarReflection, removing screen-space reflections.",
+                                    disabled = "Lets the preset and device tier drive SSR; reflections stay limited to high-end devices with SSR-enabled presets.",
+                                ),
+                        )
                         GeneratorSwitch(
                             "Allow restricted CVars",
                             allowRestrictedCvars,
@@ -395,10 +552,45 @@ fun ConfigGenScreen(
                                 WuWaConfigApp.instance.setAllowRestrictedCvarsEnabled(it)
                             },
                             accentColor = tint(NeonRed),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Keeps the 31 restricted CVars listed in the game profile; they are known to destabilise the build on some devices.",
+                                    disabled = "Strips every restricted CVar from the generated INI files before writing.",
+                                ),
                         )
-                        GeneratorSwitch("Disable auto quality adjust", disableAutoAdjust, onCheckedChange = { disableAutoAdjust = it }, accentColor = tint(NeonPink))
-                        GeneratorSwitch("GSR upscaling (low-end)", enableGSR, onCheckedChange = { enableGSR = it }, accentColor = tint(NeonGreen))
-                        GeneratorSwitch("Experimental CVars", experimentalCvars, onCheckedChange = { experimentalCvars = it }, accentColor = tint(NeonRed))
+                        GeneratorSwitch(
+                            "Disable auto quality adjust",
+                            disableAutoAdjust,
+                            onCheckedChange = { disableAutoAdjust = it },
+                            accentColor = tint(NeonPink),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Forces r.Kuro.AutoCoolEnable=0, r.Kuro.AutoCoolUIEnable=0, r.Kuro.AutoExposure=0 and t.MaxFPS=<selected FPS>, locking quality instead of letting the game adapt it.",
+                                    disabled = "Leaves AutoCool and auto exposure under the game's normal control.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "GSR upscaling (low-end)",
+                            enableGSR,
+                            onCheckedChange = { enableGSR = it },
+                            accentColor = tint(NeonGreen),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Adds [/Script/GSRTUModule.GSRSettings] with r.sgsr2.enabled=1, r.sgsr2.history=1 and r.sgsr2.tunemipbias=0 for Game Super Resolution upscaling.",
+                                    disabled = "Does not write a GSR settings section.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Experimental CVars",
+                            experimentalCvars,
+                            onCheckedChange = { experimentalCvars = it },
+                            accentColor = tint(NeonRed),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Emits the experimental CVar block: render-switch toggles, hidden LOD/water settings and mobile occlusion overrides.",
+                                    disabled = "Does not emit the experimental CVar block.",
+                                ),
+                        )
                     }
                 }
 
@@ -430,11 +622,61 @@ fun ConfigGenScreen(
                     GlassCard(accentColor = tint(NeonCyan)) {
                         GlassCardHeader("Files to Generate", tint(NeonCyan))
                         Spacer(Modifier.height(8.dp))
-                        GeneratorSwitch("Engine.ini", generateEngine, onCheckedChange = { generateEngine = it }, accentColor = tint(NeonCyan))
-                        GeneratorSwitch("DeviceProfiles.ini", generateDeviceProfiles, onCheckedChange = { generateDeviceProfiles = it }, accentColor = tint(NeonPurple))
-                        GeneratorSwitch("GameUserSettings.ini", generateGameUserSettings, onCheckedChange = { generateGameUserSettings = it }, accentColor = tint(NeonGreen))
-                        GeneratorSwitch("Scalability.ini", generateScalability, onCheckedChange = { generateScalability = it }, accentColor = tint(NeonBlue))
-                        GeneratorSwitch("Hardware.ini", generateHardware, onCheckedChange = { generateHardware = it }, accentColor = tint(NeonPink))
+                        GeneratorSwitch(
+                            "Engine.ini",
+                            generateEngine,
+                            onCheckedChange = { generateEngine = it },
+                            accentColor = tint(NeonCyan),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Generates Engine.ini with [SystemSettings], [Core.System] plugin paths and the engine tuning sections.",
+                                    disabled = "Skips Engine.ini, writing an empty file payload.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "DeviceProfiles.ini",
+                            generateDeviceProfiles,
+                            onCheckedChange = { generateDeviceProfiles = it },
+                            accentColor = tint(NeonPurple),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Generates DeviceProfiles.ini with the detected or chipset device profile and its CVar overrides.",
+                                    disabled = "Skips DeviceProfiles.ini.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "GameUserSettings.ini",
+                            generateGameUserSettings,
+                            onCheckedChange = { generateGameUserSettings = it },
+                            accentColor = tint(NeonGreen),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Generates GameUserSettings.ini with the target frame rate, VSync setting and display options.",
+                                    disabled = "Skips GameUserSettings.ini.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Scalability.ini",
+                            generateScalability,
+                            onCheckedChange = { generateScalability = it },
+                            accentColor = tint(NeonBlue),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Generates Scalability.ini with the preset's quality-group settings.",
+                                    disabled = "Skips Scalability.ini.",
+                                ),
+                        )
+                        GeneratorSwitch(
+                            "Hardware.ini",
+                            generateHardware,
+                            onCheckedChange = { generateHardware = it },
+                            accentColor = tint(NeonPink),
+                            details =
+                                ToggleDetails(
+                                    enabled = "Generates Hardware.ini from the detected chipset and device tier.",
+                                    disabled = "Skips Hardware.ini.",
+                                ),
+                        )
                     }
                 }
 
@@ -791,23 +1033,38 @@ private fun PresetRow(
     }
 }
 
+private data class ToggleDetails(
+    val enabled: String,
+    val disabled: String,
+)
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GeneratorSwitch(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     accentColor: Color = NeonCyan,
+    details: ToggleDetails? = null,
 ) {
+    var showDetails by remember { mutableStateOf(false) }
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 46.dp)
-                // Toggling the row (not just the switch) plus merged semantics so
-                // TalkBack announces "Advanced per-device tuning, switch, on"
-                // instead of an unlabelled clickable.
-                .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch)
-                .semantics(mergeDescendants = true) { },
+                // Tapping the row toggles (not just the switch); long-pressing shows
+                // what the option does in both states. Merged semantics let TalkBack
+                // announce "Advanced per-device tuning, switch, on" and keep the
+                // long-press action reachable.
+                .combinedClickable(
+                    onClick = { onCheckedChange(!checked) },
+                    onLongClick = { if (details != null) showDetails = true },
+                    onLongClickLabel = if (details != null) "Show details for $label" else null,
+                    role = Role.Switch,
+                ).semantics(mergeDescendants = true) {
+                    stateDescription = if (checked) "On" else "Off"
+                },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -825,8 +1082,70 @@ private fun GeneratorSwitch(
             modifier = Modifier.weight(1f, fill = false),
         )
         Spacer(Modifier.width(12.dp))
-        GlassSwitch(checked = checked, onCheckedChange = onCheckedChange, accentColor = accentColor)
+        GlassSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            accentColor = accentColor,
+            onLongClick = if (details != null) ({ showDetails = true }) else null,
+        )
     }
+    if (showDetails && details != null) {
+        ToggleDetailsDialog(
+            label = label,
+            checked = checked,
+            details = details,
+            accentColor = accentColor,
+            onDismiss = { showDetails = false },
+        )
+    }
+}
+
+@Composable
+private fun ToggleDetailsDialog(
+    label: String,
+    checked: Boolean,
+    details: ToggleDetails,
+    accentColor: Color,
+    onDismiss: () -> Unit,
+) {
+    GlassDialog(
+        onDismissRequest = onDismiss,
+        accentColor = accentColor,
+        title = {
+            Text(
+                text = label,
+                fontWeight = FontWeight.Bold,
+                color = accentColor,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = if (checked) "Currently enabled" else "Currently disabled",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accentColor,
+                )
+                Text(
+                    text = "When enabled",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(details.enabled, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = "When disabled",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(details.disabled, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            GlassButton(onClick = onDismiss, accentColor = accentColor) {
+                Text("Close", fontWeight = FontWeight.Bold)
+            }
+        },
+    )
 }
 
 @Composable

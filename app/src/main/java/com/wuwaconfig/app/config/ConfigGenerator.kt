@@ -950,7 +950,6 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
             lines.add("r.renderswitch.gridhlod=0")
             lines.add("r.kuro.hidehlod=1")
             lines.add("r.kuro.waterraindrop=0")
-            lines.add("r.kuro.enablekurovolumegodray=0")
             lines.add("r.kuro.temporaryenablefsr=0")
             lines.add("r.kuro.lensflarecolorthresholdrange=999")
             lines.add("r.kuro.grassinteractionrange=0")

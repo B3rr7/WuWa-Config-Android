@@ -19,10 +19,12 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -939,6 +941,7 @@ fun TerminalLogCard(
  * Themed toggle used throughout the Config Generator.
  * Dark theme -> frosted glass pill; Light theme -> palette surface track.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GlassSwitch(
     checked: Boolean,
@@ -946,9 +949,30 @@ fun GlassSwitch(
     modifier: Modifier = Modifier,
     accentColor: Color = NeonCyan,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val tokens = LocalThemeShapeTokens.current
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    // A long-press callback switches the switch to combinedClickable so the
+    // caller can explain the toggle without stealing the normal tap. Without
+    // one it stays a plain toggleable, keeping existing call sites unchanged.
+    val pressModifier =
+        if (onLongClick != null) {
+            Modifier.combinedClickable(
+                onClick = { if (enabled) onCheckedChange(!checked) },
+                onLongClick = onLongClick,
+                onLongClickLabel = "Show details",
+                enabled = enabled,
+                role = Role.Switch,
+            )
+        } else {
+            Modifier.toggleable(
+                value = checked,
+                onValueChange = onCheckedChange,
+                role = Role.Switch,
+                enabled = enabled,
+            )
+        }
 
     val trackWidth = 54.dp
     val trackHeight = 30.dp
@@ -1010,12 +1034,7 @@ fun GlassSwitch(
                         if (checked) Color.White.copy(alpha = trackRim + 0.15f) else MaterialTheme.colorScheme.outline,
                         trackShape,
                     )
-                    .toggleable(
-                        value = checked,
-                        onValueChange = onCheckedChange,
-                        role = Role.Switch,
-                        enabled = enabled,
-                    ),
+                    .then(pressModifier),
             contentAlignment = Alignment.CenterStart,
         ) {
             SwitchThumb(
@@ -1052,12 +1071,7 @@ fun GlassSwitch(
                     1.dp,
                     if (checked) Color.White.copy(alpha = trackRim) else Color.White.copy(alpha = 0.22f),
                     trackShape,
-                ).toggleable(
-                    value = checked,
-                    onValueChange = onCheckedChange,
-                    role = Role.Switch,
-                    enabled = enabled,
-                ),
+                ).then(pressModifier),
         contentAlignment = Alignment.CenterStart,
     ) {
         SwitchThumb(

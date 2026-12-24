@@ -216,7 +216,9 @@ Each preset sits on a distinct detail rank, so no two tiers emit identical outpu
 **Toggles:** 120 FPS unlock, ultra-quality unlock, VSync, auto-cooling, forced Vulkan,
 HZB occlusion, per-feature disables (fog, chromatic aberration, outlines, motion blur,
 bloom, auto-exposure, SSR), `Hardware.ini` generation from the detected chipset, and
-GameMode (Overworld / Tower of Adversity).
+GameMode (Overworld / Tower of Adversity). Long-press any toggle in the app to see what
+it changes when enabled or disabled. The experimental CVar block keeps only CVars active
+in the WuWa 4.0.0 database (22 of the former 23).
 
 The full option surface is documented in
 [docs/CONFIG-GENERATOR.md](docs/CONFIG-GENERATOR.md).

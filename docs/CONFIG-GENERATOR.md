@@ -41,7 +41,7 @@ Mirrors `GeneratorOptions` in `app/src/main/java/com/wuwaconfig/app/model/Preset
 
 - `allowRestrictedCvars` — Keep the 31 CVars known to destabilise this build
 - `optimizeWithCvarDb` — Comment out redundant / unknown / platform-dead CVars
-- `experimentalCvars` — Enable the 23 experimental CVars (verified on Adreno 618)
+- `experimentalCvars` — Enable the 22 experimental CVars still present in the WuWa 4.0.0 CVar database (verified on Adreno 618)
 - `enableGSR` — GSR upscaling (`[/Script/GSRTUModule.GSRSettings]`), aimed at low-end devices
 - `useAdvancedGen` — Advanced per-device tuning
 - `disableAutoAdjust` — Disable the game's automatic quality adjustment
