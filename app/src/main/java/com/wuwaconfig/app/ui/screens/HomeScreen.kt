@@ -697,8 +697,8 @@ fun HomeScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 colors =
                                     ButtonDefaults.elevatedButtonColors(
-                                        containerColor = NeonCyan.copy(alpha = 0.08f),
-                                        contentColor = NeonCyan,
+                                        containerColor = NeonGold.copy(alpha = 0.08f),
+                                        contentColor = NeonGold,
                                     ),
                                 elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 0.dp),
                             ) {
@@ -719,8 +719,8 @@ fun HomeScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 colors =
                                     ButtonDefaults.elevatedButtonColors(
-                                        containerColor = NeonAmber.copy(alpha = 0.08f),
-                                        contentColor = NeonAmber,
+                                        containerColor = NeonCyan.copy(alpha = 0.08f),
+                                        contentColor = NeonCyan,
                                     ),
                                 elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 0.dp),
                             ) {
