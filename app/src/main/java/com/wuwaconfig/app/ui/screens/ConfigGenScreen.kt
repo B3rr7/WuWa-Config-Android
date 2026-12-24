@@ -1033,7 +1033,7 @@ private fun PresetRow(
     }
 }
 
-private data class ToggleDetails(
+internal data class ToggleDetails(
     val enabled: String,
     val disabled: String,
 )
@@ -1101,7 +1101,7 @@ private fun GeneratorSwitch(
 }
 
 @Composable
-private fun ToggleDetailsDialog(
+internal fun ToggleDetailsDialog(
     label: String,
     checked: Boolean,
     details: ToggleDetails,

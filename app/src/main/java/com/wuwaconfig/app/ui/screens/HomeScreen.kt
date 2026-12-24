@@ -5,8 +5,10 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,7 +71,7 @@ private fun matchTarget(displayName: String): String? {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     viewModel: MainViewModel,
@@ -135,6 +138,7 @@ fun HomeScreen(
     var showAdbDialog by rememberSaveable { mutableStateOf(false) }
     var adbPairCode by rememberSaveable { mutableStateOf("") }
     var showBackupScopeDialog by rememberSaveable { mutableStateOf(false) }
+    var showCsharpDetails by rememberSaveable { mutableStateOf(false) }
     var pendingApply by remember { mutableStateOf<List<PickedFile>>(emptyList()) }
     var adbHost by rememberSaveable { mutableStateOf("127.0.0.1") }
     var adbPort by rememberSaveable { mutableStateOf("") }
@@ -733,49 +737,86 @@ fun HomeScreen(
                             // --- C# Optimization (legacy, disabled) ---
                             // WuWa 4.0+ loads the Sharphereal C# runtime automatically,
                             // so the old UE4CommandLine.txt flag is unnecessary. Keep the
-                            // card visible but inert so users see it is no longer needed.
-                            ElevatedButton(
-                                onClick = {},
-                                modifier = Modifier.fillMaxWidth().height(84.dp),
-                                enabled = false,
+                            // card visible but inert so users see it is no longer needed;
+                            // long-press opens the same enabled/disabled explanation dialog
+                            // used by the Config Generator switches.
+                            Surface(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(84.dp)
+                                        .combinedClickable(
+                                            onClick = {},
+                                            onLongClick = { showCsharpDetails = true },
+                                            onLongClickLabel = "Show details for C# Optimization",
+                                            role = Role.Switch,
+                                        ),
                                 shape = RoundedCornerShape(8.dp),
-                                colors =
-                                    ButtonDefaults.elevatedButtonColors(
-                                        containerColor = NeonPurple.copy(alpha = 0.08f),
-                                        contentColor = NeonPurple,
-                                        disabledContainerColor = NeonPurple.copy(alpha = 0.05f),
-                                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                                    ),
-                                elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 0.dp),
+                                color = NeonPurple.copy(alpha = 0.05f),
+                                tonalElevation = 0.dp,
                             ) {
-                                Icon(Icons.Default.Memory, contentDescription = null, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        Icons.Default.Memory,
+                                        contentDescription = null,
+                                        tint = NeonPurple.copy(alpha = 0.65f),
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                "C# Optimization",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                "Legacy",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = NeonAmber,
+                                            )
+                                        }
                                         Text(
-                                            "C# Optimization",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            "Legacy",
+                                            "Not needed in WuWa 4.0+ — Sharphereal C# runtime loads automatically.",
                                             style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = NeonAmber,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                        )
+                                        Text(
+                                            "Long-press for details",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                         )
                                     }
-                                    Text(
-                                        "Not needed in WuWa 4.0+ — Sharphereal C# runtime loads automatically.",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    Spacer(Modifier.width(8.dp))
+                                    Switch(
+                                        checked = false,
+                                        onCheckedChange = null,
+                                        enabled = false,
                                     )
                                 }
-                                Spacer(Modifier.width(8.dp))
-                                Switch(
+                            }
+                            if (showCsharpDetails) {
+                                ToggleDetailsDialog(
+                                    label = "C# Optimization (Legacy)",
                                     checked = false,
-                                    onCheckedChange = null,
-                                    enabled = false,
+                                    details =
+                                        ToggleDetails(
+                                            enabled =
+                                                "Legacy behavior: wrote -ForceEnableCSharpEnvironment into " +
+                                                    "UE4CommandLine.txt during deploy to force the C# runtime on.",
+                                            disabled =
+                                                "No action: WuWa 4.0+ loads the Sharphereal C# runtime " +
+                                                    "automatically, and WuWaConfig never creates, edits or deletes " +
+                                                    "UE4CommandLine.txt.",
+                                        ),
+                                    accentColor = NeonPurple,
+                                    onDismiss = { showCsharpDetails = false },
                                 )
                             }
                             if (isApplying) {
