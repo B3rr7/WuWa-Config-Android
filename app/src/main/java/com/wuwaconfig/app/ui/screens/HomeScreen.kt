@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -187,6 +188,10 @@ fun HomeScreen(
         ) { uri: Uri? ->
             if (uri != null) deployHistoryViewModel.saveSafTreeUri(uri)
         }
+
+    // The Actions grid has nine live buttons but only eight palette accents, so
+    // Collect Client.log gets a blend that still follows the active theme.
+    val collectLogAccent = lerp(NeonCyan, NeonGreen, 0.5f)
 
     GradientBackground {
         Scaffold(
@@ -631,8 +636,8 @@ fun HomeScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 colors =
                                     ButtonDefaults.elevatedButtonColors(
-                                        containerColor = NeonGreen.copy(alpha = 0.08f),
-                                        contentColor = NeonGreen,
+                                        containerColor = collectLogAccent.copy(alpha = 0.08f),
+                                        contentColor = collectLogAccent,
                                     ),
                                 elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 0.dp),
                             ) {
