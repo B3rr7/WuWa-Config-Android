@@ -138,7 +138,8 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 
 The app reads and writes
 `Android/data/com.kurogame.wutheringwaves.global/files/UE4Game/Client/Client/Saved/Config/Android`.
-Pick the backend that fits your device:
+Pick the backend that fits your device — or swipe the **Access** card horizontally to cycle
+ADB → Shizuku → Root → SAF.
 
 | Backend | Shell | File push | Log reading | Config gen | Needs | Best for |
 |:--|:--:|:--:|:--:|:--:|:--|--|
@@ -189,8 +190,10 @@ that is fully reliable inside `Android/data/` on Android 11+.
 
 ### SAF — Storage Access Framework
 
-Select **SAF → Pick Dir** and grant the game's tree. The picker opens pre-targeted at
-`Android/data/com.kurogame.wutheringwaves.global`, which Android 11+ otherwise hides.
+Select **SAF → Pick Dir** and grant the game's tree. The picker opens pre-targeted at the
+game's config folder,
+`Android/data/com.kurogame.wutheringwaves.global/files/UE4Game/Client/Client/Saved/Config/Android`,
+which Android 11+ otherwise hides.
 
 > [!NOTE]
 > SAF is file-level only — there is no shell. Log reading and the config generator are

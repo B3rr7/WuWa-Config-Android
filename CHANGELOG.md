@@ -5,6 +5,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Config generator** — long-press any toggle to see exactly what it changes when
+  enabled or disabled; the same detail dialog is available on the Home legacy C# card.
+- **Home** — swipe the **Access** card horizontally to cycle ADB → Shizuku → Root → SAF,
+  with an on-card hint explaining the gesture.
+- **Home** — every Actions button now has a visually distinct accent colour.
+
+### Changed
+- **WuWa 4.0.0** — detected device profiles win over the chipset fallback, `_Lowest`
+  chains derive `BaseProfileName=Android_Lowest`, and critical DeviceProfiles CVars
+  mirror into `Engine.ini [SystemSettings]`.
+- **WuWa 4.0.0** — raw-MD5 `KuroConfigMonitor.hash` refresh/sync is skipped on 4.0.0+
+  (the game owns the file) and the hardcoded ModifyCount=8 cap is removed.
+- **Home** — `-ForceEnableCSharpEnvironment` is legacy on 4.0.0+; the C# card is disabled
+  and the sync is a no-op that never touches `UE4CommandLine.txt`.
+
+### Fixed
+- **Config generator** — corrected the chromatic aberration toggle label/state mismatch
+  and dropped `r.kuro.enablekurovolumegodray` from the experimental CVars (commented out
+  in the WuWa 4.0.0 CVar database).
+- **SAF** — the folder picker now opens directly at the game's `Config/Android` directory.
+- **Docs** — updated the experimental CVar count, toggle behaviour, backends and SAF
+  targeting notes for WuWa 4.0.0.
+
+---
+
 ## [1.1.8] — 2026-11-24
 
 ### Added
