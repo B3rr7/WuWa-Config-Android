@@ -347,7 +347,7 @@ fun HomeScreen(
                                             val initialUri =
                                                 DocumentsContract.buildTreeDocumentUri(
                                                     "com.android.externalstorage.documents",
-                                                    "primary:Android/data/${GamePaths.TARGET_PACKAGE}",
+                                                    "primary:" + GamePaths.TARGET_DIR.removePrefix("/storage/emulated/0/"),
                                                 )
                                             safTreeLauncher.launch(initialUri)
                                         },
