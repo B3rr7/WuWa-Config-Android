@@ -1417,6 +1417,12 @@ fun BackendStatusCard(
                 border = SuggestionChipDefaults.suggestionChipBorder(enabled = true, borderColor = accentColor.copy(alpha = 0.2f)),
             )
         }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Swipe me to change access method",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+        )
     }
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,6 +45,7 @@ import com.wuwaconfig.app.ui.components.CancelledBanner
 import com.wuwaconfig.app.ui.theme.*
 import com.wuwaconfig.app.ui.theme.WuWaConfigTheme
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 private data class PickedFile(
     val displayName: String,
@@ -257,19 +260,39 @@ fun HomeScreen(
                 // --- Hero: identity + one-line value, then the live status card.
                 item { HomeHeroCard() }
                 item {
-                    BackendStatusCard(
-                        status = backendStatus,
-                        onToggle = {
-                            val next =
-                                when (backendStatus.method) {
-                                    AccessMethod.ADB -> AccessMethod.SHIZUKU
-                                    AccessMethod.SHIZUKU -> AccessMethod.ROOT
-                                    AccessMethod.ROOT -> AccessMethod.SAF
-                                    AccessMethod.SAF -> AccessMethod.ADB
-                                }
-                            deployHistoryViewModel.switchTo(next)
-                        },
-                    )
+                    val cycleAccessMethod = {
+                        val next =
+                            when (backendStatus.method) {
+                                AccessMethod.ADB -> AccessMethod.SHIZUKU
+                                AccessMethod.SHIZUKU -> AccessMethod.ROOT
+                                AccessMethod.ROOT -> AccessMethod.SAF
+                                AccessMethod.SAF -> AccessMethod.ADB
+                            }
+                        deployHistoryViewModel.switchTo(next)
+                    }
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .pointerInput(backendStatus.method) {
+                                    var dragTotal = 0f
+                                    detectHorizontalDragGestures(
+                                        onDragStart = { dragTotal = 0f },
+                                        onHorizontalDrag = { change, dragAmount ->
+                                            change.consume()
+                                            dragTotal += dragAmount
+                                        },
+                                        onDragEnd = {
+                                            if (abs(dragTotal) >= 72.dp.toPx()) cycleAccessMethod()
+                                        },
+                                    )
+                                },
+                    ) {
+                        BackendStatusCard(
+                            status = backendStatus,
+                            onToggle = cycleAccessMethod,
+                        )
+                    }
                 }
                 item {
                     if (!backendStatus.connected) {
