@@ -254,7 +254,7 @@ class ConfigGeneratorTest {
         val result =
             generator.generateWithCorePaths(
                 preset = "balanced",
-                opts = defaultOpts.copy(forceHdResourceTier = true),
+                opts = defaultOpts.copy(resourceQualityTier = RESOURCE_TIER_HD),
                 corePaths = emptyList(),
                 logInfo =
                     LogInfo(
@@ -283,7 +283,7 @@ class ConfigGeneratorTest {
         val result =
             generator.generateWithCorePaths(
                 preset = "ultra",
-                opts = defaultOpts.copy(forceHdResourceTier = true),
+                opts = defaultOpts.copy(resourceQualityTier = RESOURCE_TIER_HD),
                 corePaths = emptyList(),
                 logInfo =
                     LogInfo(

@@ -17,6 +17,8 @@ import com.wuwaconfig.app.backend.SafBackend
 import com.wuwaconfig.app.config.ConfigManager
 import com.wuwaconfig.app.config.DeployHistoryStore
 import com.wuwaconfig.app.config.HashSync
+import com.wuwaconfig.app.config.RESOURCE_TIER_HD
+import com.wuwaconfig.app.config.RESOURCE_TIER_SD
 import com.wuwaconfig.app.model.DeployRecord
 import com.wuwaconfig.app.model.GeneratorOptions
 import com.wuwaconfig.app.model.LogAnalysisStore
@@ -89,6 +91,79 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
 
     fun clearCustomDeploySuccess() {
         _customDeploySuccess.value = null
+    }
+
+    // --- Resource tier (SD/HD) toggle state ----------------------------------
+    private val _deviceResourceTier = MutableStateFlow<Int?>(null)
+
+    /** Current `DeviceStorage.db` tier read from the device: 1=SD, 2=HD, null=unknown/unread. */
+    val deviceResourceTier: StateFlow<Int?> = _deviceResourceTier.asStateFlow()
+
+    private val _resourceTierBusy = MutableStateFlow(false)
+    val resourceTierBusy: StateFlow<Boolean> = _resourceTierBusy.asStateFlow()
+
+    private val _resourceTierMessage = MutableStateFlow<String?>(null)
+    val resourceTierMessage: StateFlow<String?> = _resourceTierMessage.asStateFlow()
+
+    private val _resourceTierMessageIsError = MutableStateFlow(false)
+    val resourceTierMessageIsError: StateFlow<Boolean> = _resourceTierMessageIsError.asStateFlow()
+
+    fun clearResourceTierMessage() {
+        _resourceTierMessage.value = null
+    }
+
+    fun resetDeviceResourceTier() {
+        _deviceResourceTier.value = null
+    }
+
+    /** Reads the live tier from the device without writing anything. */
+    fun refreshDeviceResourceTier() {
+        if (!app.backendStatusValue.connected) return
+        ops.launchBackendOp(managesBusyFlag = false) {
+            configManager.readDeviceResourceQualityTier().onSuccess { tier ->
+                _deviceResourceTier.value = tier
+            }.onFailure { e ->
+                addLog("Could not read current resource tier: ${e.message}", LogLevel.WARNING)
+            }
+        }
+    }
+
+    /** Immediately writes [targetTier] (1=SD, 2=HD) to the device after a backup. */
+    fun applyDeviceResourceTier(targetTier: Int) {
+        if (targetTier != RESOURCE_TIER_SD && targetTier != RESOURCE_TIER_HD) return
+        if (ops.isApplying.value) {
+            addLog("Resource tier change skipped: another operation is running", LogLevel.WARNING)
+            return
+        }
+        if (!app.backendStatusValue.connected) {
+            _resourceTierMessageIsError.value = true
+            _resourceTierMessage.value = "Connect to the device first."
+            return
+        }
+        if (_resourceTierBusy.value) return
+        _resourceTierBusy.value = true
+        _resourceTierMessage.value = null
+        val job =
+            ops.launchBackendOp(managesBusyFlag = false) {
+                try {
+                    configManager.applyResourceQualityTier(targetTier) { msg -> addLog(msg) }
+                        .onSuccess { msg ->
+                            _deviceResourceTier.value = targetTier
+                            _resourceTierMessageIsError.value = false
+                            _resourceTierMessage.value = msg
+                            addLog("SUCCESS: $msg")
+                        }.onFailure { e ->
+                            val err = e.message ?: "Unknown error"
+                            _resourceTierMessageIsError.value = true
+                            _resourceTierMessage.value = "Failed: $err"
+                            addLog("FAILED: Resource tier: $err", LogLevel.ERROR)
+                        }
+                } finally {
+                    _resourceTierBusy.value = false
+                }
+            }
+        // If another op holds the device mutex, launchBackendOp skips the block.
+        job.invokeOnCompletion { _resourceTierBusy.value = false }
     }
 
     private val _logsFeedback = MutableStateFlow<String?>(null)
@@ -561,7 +636,14 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
     ) {
         try {
             _verificationReport.value = null
-            if (opts.forceHdResourceTier && !opts.generateDeviceProfiles) {
+            val requestedTier = opts.resourceQualityTier
+            if (requestedTier != null && requestedTier != RESOURCE_TIER_SD && requestedTier != RESOURCE_TIER_HD) {
+                val msg = "Unsupported resource tier $requestedTier (expected 1=SD or 2=HD)."
+                addLog("FAILED: $msg", LogLevel.ERROR)
+                _deployResult.value = DeployResult.Failure(msg)
+                return
+            }
+            if (requestedTier == RESOURCE_TIER_HD && !opts.generateDeviceProfiles) {
                 val msg =
                     "Force HD requires DeviceProfiles.ini to be deployed (the Android_Mid support-gate " +
                         "override lives there). Re-enable DeviceProfiles.ini and deploy again."
@@ -643,20 +725,21 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
                         addLog("Hash refresh failed: ${e.message}", LogLevel.ERROR)
                         _deployHashSync.value = "Hash refresh failed: ${e.message}"
                     }
-                var forceHdMessage: String? = null
-                if (opts.forceHdResourceTier) {
+                var resourceTierMessage: String? = null
+                opts.resourceQualityTier?.let { targetTier ->
                     _readingProgress.value = 50
-                    addLog("Applying Force HD resource tier...")
-                    val tierResult = configManager.applyForceHdResourceTier { msg -> addLog(msg) }
+                    val label = if (targetTier == RESOURCE_TIER_HD) "HD" else "SD"
+                    addLog("Applying $label resource tier...")
+                    val tierResult = configManager.applyResourceQualityTier(targetTier) { msg -> addLog(msg) }
                     if (tierResult.isFailure) {
                         val err = tierResult.exceptionOrNull()?.message ?: "Unknown error"
-                        addLog("FAILED: Force HD resource tier: $err", LogLevel.ERROR)
+                        addLog("FAILED: Resource tier: $err", LogLevel.ERROR)
                         _deployResult.value =
-                            DeployResult.Failure("Config files deployed, but Force HD resource tier failed: $err")
+                            DeployResult.Failure("Config files deployed, but resource tier update failed: $err")
                         return
                     }
-                    forceHdMessage = tierResult.getOrThrow()
-                    addLog("SUCCESS: $forceHdMessage")
+                    resourceTierMessage = tierResult.getOrThrow()
+                    addLog("SUCCESS: $resourceTierMessage")
                 }
                 if (opts.generateEngine) {
                     addLog("Verifying deployed CVars against ConfigMonitor...")
@@ -695,7 +778,7 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
                     DeployResult.Success(
                         buildString {
                             append(result.getOrThrow())
-                            forceHdMessage?.let {
+                            resourceTierMessage?.let {
                                 append("\n")
                                 append(it)
                             }

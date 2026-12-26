@@ -127,6 +127,26 @@ internal fun patchDeviceStorageTierSqlite(
     }
 }
 
+internal fun readDeviceStorageTierSqlite(
+    dbFile: File,
+    table: String,
+): String? {
+    require(SQL_IDENTIFIER.matches(table)) { "Unsafe table name: $table" }
+    val db =
+        SQLiteDatabase.openDatabase(
+            dbFile.absolutePath,
+            null,
+            SQLiteDatabase.OPEN_READWRITE,
+        )
+    try {
+        return db.rawQuery("SELECT value FROM $table WHERE key=?", arrayOf(RESOURCE_TIER_KEY)).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    } finally {
+        db.close()
+    }
+}
+
 /**
  * Applies the second half of the HD resource-tier override on deploy:
  *
@@ -148,22 +168,65 @@ class HdResourceTierManager(
     private val tableName: String = gameProfile().deviceStorageTable,
     private val gamePackage: String = GamePaths.packageName,
     private val patchDb: (File, String, Int) -> String? = ::patchDeviceStorageTierSqlite,
+    private val readTier: (File, String) -> String? = ::readDeviceStorageTierSqlite,
 ) {
-    suspend fun applyForceHd(onProgress: (String) -> Unit): Result<String> =
+    suspend fun readCurrentTier(): Result<Int?> =
         withContext(Dispatchers.IO) {
             try {
-                LogRepository.add("HdResourceTier: starting force HD tier update")
+                if (!backend.isConnected) {
+                    throw Exception("Connect to the device first to read the current resource tier.")
+                }
+                if (!backend.fileExists(dbPath).getOrElse { false }) {
+                    throw Exception("DeviceStorage.db not found at $dbPath. Launch the game once, close it, then retry.")
+                }
+                val stageDir = File(context.cacheDir, "hd_tier_read_${UUID.randomUUID()}").also { it.mkdirs() }
+                try {
+                    val localDb = File(stageDir, "DeviceStorage.db")
+                    val localJournal = File(journalPathFor(localDb.absolutePath))
+                    localJournal.delete()
+                    localDb.writeBytes(backend.readFileBytes(dbPath).getOrThrow())
+                    val journalPath = journalPathFor(dbPath)
+                    if (backend.fileExists(journalPath).getOrElse { false }) {
+                        val journalBytes =
+                            backend.readFileBytes(journalPath).getOrElse { e ->
+                                throw Exception("Could not read pending DeviceStorage.db journal: ${e.message}")
+                            }
+                        localJournal.writeBytes(journalBytes)
+                    }
+                    val raw = readTier(localDb, tableName)
+                    Result.success(raw?.trim()?.toIntOrNull())
+                } finally {
+                    stageDir.deleteRecursively()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    suspend fun applyResourceQualityTier(
+        targetTier: Int,
+        onProgress: (String) -> Unit,
+    ): Result<String> =
+        withContext(Dispatchers.IO) {
+            try {
+                if (targetTier != RESOURCE_TIER_SD && targetTier != RESOURCE_TIER_HD) {
+                    throw Exception("Unsupported resource tier $targetTier (expected 1=SD or 2=HD).")
+                }
+                val targetName = if (targetTier == RESOURCE_TIER_HD) "HD" else "SD"
+                LogRepository.add("ResourceTier: starting $targetName tier update")
                 onProgress("Checking root access...")
                 val uidOutput =
                     backend.executeShellCommand("id -u").getOrElse { e ->
                         throw Exception(
-                            "Force HD needs Root access so the game can be verified stopped and " +
+                            "Resource tier override needs Root access so the game can be verified stopped and " +
                                 "DeviceStorage.db ownership restored (${e.message}).",
                         )
                     }
                 if (shellUid(uidOutput) != 0) {
                     throw Exception(
-                        "Force HD needs Root access (shell uid ${shellUid(uidOutput) ?: "unknown"}). " +
+                        "Resource tier override needs Root access (shell uid ${shellUid(uidOutput) ?: "unknown"}). " +
                             "Switch to Root mode and retry.",
                     )
                 }
@@ -177,7 +240,7 @@ class HdResourceTierManager(
                     GameProcessState.Stopped -> Unit
                     GameProcessState.Running ->
                         throw Exception(
-                            "Close Wuthering Waves completely before deploying with Force HD enabled. " +
+                            "Close Wuthering Waves completely before changing the resource tier. " +
                                 "DeviceStorage.db was not changed.",
                         )
                     GameProcessState.Unknown ->
@@ -211,15 +274,19 @@ class HdResourceTierManager(
                         localJournal.writeBytes(journalBytes)
                     }
 
-                    onProgress("Patching resource tier to HD...")
-                    val previous = patchDb(localDb, tableName, RESOURCE_TIER_HD)
+                    onProgress("Patching resource tier to $targetName...")
+                    val previous = patchDb(localDb, tableName, targetTier)
                     // SQLite closes a normal DELETE-mode database cleanly; remove any
                     // leftover local journal so it is never pushed beside the new DB.
                     if (localJournal.exists()) localJournal.delete()
 
-                    if (previous == RESOURCE_TIER_HD.toString() && !remoteJournalExists) {
-                        LogRepository.add("HdResourceTier: DeviceStorage.db already has ResourceQualityTier=2 (HD); no write needed")
-                        return@withContext Result.success("HD resource tier already active (ResourceQualityTier=2)")
+                    if (previous == targetTier.toString() && !remoteJournalExists) {
+                        LogRepository.add(
+                            "ResourceTier: DeviceStorage.db already has ResourceQualityTier=$targetTier ($targetName); no write needed",
+                        )
+                        return@withContext Result.success(
+                            "$targetName resource tier already active (ResourceQualityTier=$targetTier)",
+                        )
                     }
 
                     onProgress("Backing up DeviceStorage.db...")
@@ -227,7 +294,7 @@ class HdResourceTierManager(
                         backend.backupFile(dbPath).getOrElse { e ->
                             throw Exception("Backup of DeviceStorage.db failed; refusing to modify it: ${e.message}")
                         }
-                    LogRepository.add("HdResourceTier: backed up DeviceStorage.db to $backupPath")
+                    LogRepository.add("ResourceTier: backed up DeviceStorage.db to $backupPath")
                     if (remoteJournalExists) {
                         val journalBackup =
                             backend.backupFile(journalPath).getOrElse { e ->
@@ -235,7 +302,7 @@ class HdResourceTierManager(
                                     "Backup of DeviceStorage.db-journal failed; refusing to modify the database: ${e.message}",
                                 )
                             }
-                        LogRepository.add("HdResourceTier: backed up DeviceStorage.db-journal to $journalBackup")
+                        LogRepository.add("ResourceTier: backed up DeviceStorage.db-journal to $journalBackup")
                     }
 
                     onProgress("Writing updated DeviceStorage.db...")
@@ -251,7 +318,7 @@ class HdResourceTierManager(
                             )
                         }
                     if (restore.isNotEmpty()) {
-                        LogRepository.add("HdResourceTier: ownership restore output: ${restore.take(120)}")
+                        LogRepository.add("ResourceTier: ownership restore output: ${restore.take(120)}")
                     }
                     val restored =
                         parseFileOwnership(backend.executeShellCommand(ownershipReadCommand(dbPath)).getOrNull())
@@ -271,25 +338,32 @@ class HdResourceTierManager(
                         retryIO(times = PUSH_RETRY_COUNT + 1, backoffMs = 300L) {
                             backend.deleteFile(journalPath).getOrThrow()
                         }
-                        LogRepository.add("HdResourceTier: removed stale DeviceStorage.db-journal")
+                        LogRepository.add("ResourceTier: removed stale DeviceStorage.db-journal")
                     }
 
                     LogRepository.add(
-                        "HdResourceTier: ResourceQualityTier=$previous -> 2 (HD) written; " +
+                        "ResourceTier: ResourceQualityTier=$previous -> $targetTier ($targetName) written; " +
                             "owner/mode ${ownership.uid}:${ownership.gid}:${ownership.mode} restored",
                         LogLevel.SUCCESS,
                     )
-                    Result.success(
-                        "HD resource tier enabled (ResourceQualityTier=2). " +
-                            "Download the HD resource pack from the in-game resource update.",
-                    )
+                    val detail =
+                        if (targetTier == RESOURCE_TIER_HD) {
+                            "HD resource tier enabled (ResourceQualityTier=2). " +
+                                "Download the HD resource pack from the in-game resource update. " +
+                                "Backup: $backupPath"
+                        } else {
+                            "SD resource tier restored (ResourceQualityTier=1). " +
+                                "Regenerate and deploy DeviceProfiles.ini to return the profile chain to Android_Lowest. " +
+                                "Backup: $backupPath"
+                        }
+                    Result.success(detail)
                 } finally {
                     stageDir.deleteRecursively()
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                LogRepository.add("HdResourceTier: force HD failed: ${e.message}", LogLevel.ERROR)
+                LogRepository.add("ResourceTier: update failed: ${e.message}", LogLevel.ERROR)
                 Result.failure(e)
             }
         }

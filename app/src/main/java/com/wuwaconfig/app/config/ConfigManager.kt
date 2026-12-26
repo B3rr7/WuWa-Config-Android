@@ -589,7 +589,12 @@ class ConfigManager(
 
     suspend fun readFullLatestBackupLog(): Result<Pair<String, LogParser.DecodeResult>> = profileExtractor.readFullLatestBackupLog()
 
-    suspend fun applyForceHdResourceTier(onProgress: (String) -> Unit): Result<String> = HdResourceTierManager(context, backend).applyForceHd(onProgress)
+    suspend fun applyResourceQualityTier(
+        targetTier: Int,
+        onProgress: (String) -> Unit,
+    ): Result<String> = HdResourceTierManager(context, backend).applyResourceQualityTier(targetTier, onProgress)
+
+    suspend fun readDeviceResourceQualityTier(): Result<Int?> = HdResourceTierManager(context, backend).readCurrentTier()
 
     // ===== Hash subsystem (delegated to HashMonitor) =====
 

@@ -97,10 +97,12 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 > - **HD vs SD resource tier** — the game stores `ResourceQualityTier` in
 >   `DeviceStorage.db` (`1` = SD, `2` = HD, `0` = none/invalid) and normally gates tiers
 >   per device via the launcher's `Android_Lowest` base-profile chain. A plain INI edit or
->   `-krqlv=hd` cannot bypass that gate. The generator's **Force HD resource tier** option
->   (Root, game closed) emits `BaseProfileName=Android_Mid` for `_Lowest` profiles and
->   sets `ResourceQualityTier=2` in `DeviceStorage.db` after backing it up; the HD pack
->   still downloads through the in-game resource update.
+>   `-krqlv=hd` cannot bypass that gate. The generator's standalone **Force HD Resource
+>   Tier** card (Root, game closed) reads the live device tier and offers an SD / HD
+>   switch: HD emits `BaseProfileName=Android_Mid` for `_Lowest` profiles and sets
+>   `ResourceQualityTier=2`; SD restores `ResourceQualityTier=1`. Every change backs up
+>   `DeviceStorage.db` first. This is experimental and modifies game files — it may
+>   affect Kuro's Terms of Service; the HD pack still downloads in-game.
 > - **C# runtime** — `-ForceEnableCSharpEnvironment` is legacy and unnecessary on
 >   4.0.0+: Sharphereal loads the C# runtime automatically, so the app's C# toggle is
 >   disabled and its sync never touches `UE4CommandLine.txt`.
@@ -221,8 +223,10 @@ Each preset sits on a distinct detail rank, so no two tiers emit identical outpu
 
 **Toggles:** 120 FPS unlock, ultra-quality unlock, VSync, auto-cooling, forced Vulkan,
 HZB occlusion, per-feature disables (fog, chromatic aberration, outlines, motion blur,
-bloom, auto-exposure, SSR), Force HD resource tier (Root, game closed), `Hardware.ini`
-generation from the detected chipset, and GameMode (Overworld / Tower of Adversity).
+bloom, auto-exposure, SSR), the standalone **Force HD Resource Tier** SD/HD switch near
+the top of Config Generator (Root, game closed, experimental — touches game files and
+backs up `DeviceStorage.db`), `Hardware.ini` generation from the detected chipset, and
+GameMode (Overworld / Tower of Adversity).
 Long-press any toggle in the app to see what it changes when enabled or disabled. The
 experimental CVar block keeps only CVars active in the WuWa 4.0.0 database (22 of the
 former 23).
@@ -240,7 +244,7 @@ The full option surface is documented in
 | Phone throttling | Set `ReflectionEnvironment=0`, cut dynamic lights and volumetric fog, enable auto-cooling |
 | GPU out of memory crash | Shadow `MaxResolution` 1024, anisotropy 4, `PoolSize` 512, no HD texture packs |
 | Missing or broken textures | Enable `r.HZBOcclusion=1`, mip bias 0–1, raise `PoolSize`, verify DeviceProfiles |
-| HD texture pack rejected / can't enable HD | Enable **Force HD resource tier** in the generator options (requires Root and the game closed): it switches `_Lowest` profiles to `Android_Mid` and sets `ResourceQualityTier=2` in the backed-up `DeviceStorage.db`. Plain INI edits and `-krqlv=hd` cannot force HD; the HD pack still downloads through the in-game resource update |
+| HD texture pack rejected / can't enable HD | Use the standalone **Force HD Resource Tier** SD/HD card near the top of Config Generator (requires Root and the game closed). It reads the live tier (`2` = HD); HD switches `_Lowest` profiles to `Android_Mid` and sets `ResourceQualityTier=2`, SD restores `ResourceQualityTier=1`. A `DeviceStorage.db` backup is saved before every change. Experimental — touches game files, may affect Kuro's Terms of Service; plain INI edits and `-krqlv=hd` cannot bypass the gate, and the HD pack still downloads in-game |
 | Hash mismatch warnings after deploy on 4.0.0+ | The game owns `KuroConfigMonitor.hash` with its own scheme — app raw-MD5 refresh/sync is skipped on 4.0.0+; let the game update the file |
 | Stutter / uneven pacing | Lower render scale if CPU-bound, disable VSync, cap MaxFPS to 60 or 120 |
 | Exynos or Mali underperforming | Start one tier below the Snapdragon equivalent; lower shadow and streaming quality |
@@ -263,7 +267,7 @@ cd WuWa-Config-Android
 
 ./gradlew ktlintCheck        # style gate (CI enforces this)
 ./gradlew lint               # Android Lint
-./gradlew testDebugUnitTest  # 77 test classes, 1,120 tests
+./gradlew testDebugUnitTest  # 77 test classes, 1,123 tests
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/WuWaConfig-debug.apk
 ```
 

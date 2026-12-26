@@ -39,7 +39,8 @@ data class GeneratorOptions(
     val disableAutoAdjust: Boolean = false,
     val enableGSR: Boolean = false,
     val experimentalCvars: Boolean = false,
-    val forceHdResourceTier: Boolean = false,
+    /** 1 = force SD, 2 = force HD, null = leave DeviceStorage.db untouched. */
+    val resourceQualityTier: Int? = null,
 )
 
 data class GeneratedIni(

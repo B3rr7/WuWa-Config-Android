@@ -117,7 +117,10 @@ class HdResourceTierManagerTest {
         tempDir.deleteRecursively()
     }
 
-    private fun manager(patch: (File, String, Int) -> String?): HdResourceTierManager =
+    private fun manager(
+        patch: (File, String, Int) -> String?,
+        read: (File, String) -> String? = { _, _ -> null },
+    ): HdResourceTierManager =
         HdResourceTierManager(
             context = context,
             backend = backend,
@@ -125,13 +128,54 @@ class HdResourceTierManagerTest {
             tableName = "LocalStorage",
             gamePackage = "com.kurogame.wutheringwaves.global",
             patchDb = patch,
+            readTier = read,
         )
 
-    private val fakePatch: (File, String, Int) -> String? = { file, _, _ ->
+    private val fakePatch: (File, String, Int) -> String? = { file, _, tier ->
         val previous = file.readText().substringAfter("tier=", "").trim().ifEmpty { null }
-        file.writeText("tier=2")
+        file.writeText("tier=$tier")
         previous
     }
+
+    @Test
+    fun `reads current tier from DeviceStorage db`() =
+        runBlocking {
+            backend.files[dbPath] = "tier=2".toByteArray()
+            val result = manager(fakePatch) { _, _ -> "2" }.readCurrentTier()
+            assertTrue(result.isSuccess)
+            assertEquals(2, result.getOrNull())
+            assertEquals(0, backend.backupCalls)
+            assertTrue(backend.pushedFiles.isEmpty())
+            assertTrue(tempDir.listFiles()?.none { it.name.startsWith("hd_tier_read_") } == true)
+        }
+
+    @Test
+    fun `read maps missing tier row to null and reports missing db`() =
+        runBlocking {
+            backend.files[dbPath] = "tier=1".toByteArray()
+            assertTrue(manager(fakePatch) { _, _ -> null }.readCurrentTier().isSuccess)
+            assertEquals(null, manager(fakePatch) { _, _ -> null }.readCurrentTier().getOrNull())
+
+            backend.files.remove(dbPath)
+            val missing = manager(fakePatch).readCurrentTier()
+            assertTrue(missing.isFailure)
+            assertTrue(missing.exceptionOrNull()?.message.orEmpty().contains("not found"))
+        }
+
+    @Test
+    fun `switching back to SD writes tier 1 with a backup`() =
+        runBlocking {
+            backend.files[dbPath] = "tier=2".toByteArray()
+            val result = manager(fakePatch).applyResourceQualityTier(RESOURCE_TIER_SD) { }
+            assertTrue(result.isSuccess)
+            val message = result.getOrThrow()
+            assertTrue(message.contains("SD resource tier restored"))
+            assertTrue(message.contains("ResourceQualityTier=1"))
+            assertTrue(message.contains("backup_1"))
+            assertEquals(1, backend.backupCalls)
+            assertEquals("tier=1", backend.files[dbPath]?.decodeToString())
+            assertEquals("10338:1015:660", backend.currentStat)
+        }
 
     @Test
     fun `ownership parser accepts unit-gid-mode and normalises leading zero`() {
@@ -158,10 +202,10 @@ class HdResourceTierManagerTest {
             backend.files[dbPath] = "tier=1".toByteArray()
             var patchCalls = 0
             val result =
-                manager { file, table, tier ->
+                manager(patch = { file, table, tier ->
                     patchCalls += 1
                     fakePatch(file, table, tier)
-                }.applyForceHd { }
+                }).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isFailure)
             assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("Root"))
             assertEquals(0, patchCalls)
@@ -176,10 +220,10 @@ class HdResourceTierManagerTest {
             backend.files[dbPath] = "tier=1".toByteArray()
             var patchCalls = 0
             val result =
-                manager { file, table, tier ->
+                manager(patch = { file, table, tier ->
                     patchCalls += 1
                     fakePatch(file, table, tier)
-                }.applyForceHd { }
+                }).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isFailure)
             assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("Close Wuthering Waves"))
             assertEquals(0, patchCalls)
@@ -191,7 +235,7 @@ class HdResourceTierManagerTest {
     fun `already HD is a no-op with no backup or write`() =
         runBlocking {
             backend.files[dbPath] = "tier=2".toByteArray()
-            val result = manager(fakePatch).applyForceHd { }
+            val result = manager(fakePatch).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isSuccess)
             assertTrue(result.getOrThrow().contains("already"))
             assertEquals(0, backend.backupCalls)
@@ -204,7 +248,7 @@ class HdResourceTierManagerTest {
         runBlocking {
             backend.files[dbPath] = "tier=1".toByteArray()
             backend.files[journalPath] = "old-journal".toByteArray()
-            val result = manager(fakePatch).applyForceHd { }
+            val result = manager(fakePatch).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isSuccess)
             assertTrue(result.getOrThrow().contains("ResourceQualityTier=2"))
             // DeviceStorage.db + the stale rollback journal are both backed up.
@@ -231,7 +275,7 @@ class HdResourceTierManagerTest {
         runBlocking {
             backend.files[dbPath] = "tier=1".toByteArray()
             backend.failOwnershipRestore = true
-            val result = manager(fakePatch).applyForceHd { }
+            val result = manager(fakePatch).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isFailure)
             assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("restore failed"))
             assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("backup_1"))
@@ -242,7 +286,7 @@ class HdResourceTierManagerTest {
         runBlocking {
             backend.files[dbPath] = "tier=2".toByteArray()
             backend.files[journalPath] = "old-journal".toByteArray()
-            val result = manager(fakePatch).applyForceHd { }
+            val result = manager(fakePatch).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isSuccess)
             assertEquals(2, backend.backupCalls)
             assertEquals(1, backend.pushedFiles.size)
@@ -252,7 +296,7 @@ class HdResourceTierManagerTest {
     @Test
     fun `missing database fails clearly`() =
         runBlocking {
-            val result = manager(fakePatch).applyForceHd { }
+            val result = manager(fakePatch).applyResourceQualityTier(RESOURCE_TIER_HD) { }
             assertTrue(result.isFailure)
             assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("not found"))
             assertEquals(0, backend.backupCalls)

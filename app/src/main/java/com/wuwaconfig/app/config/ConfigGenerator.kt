@@ -1243,7 +1243,7 @@ class ConfigGenerator(private val cvarDatabase: CvarDatabase) {
                 // The launcher's resource-tier gate derives support from the base profile:
                 // Android_Lowest maps to the blocked category (SD only), while Android_Mid
                 // maps to the HD-capable category. Only the HD override changes this chain.
-                opts.forceHdResourceTier && profile.endsWith("_Lowest", ignoreCase = true) -> "Android_Mid"
+                opts.resourceQualityTier == RESOURCE_TIER_HD && profile.endsWith("_Lowest", ignoreCase = true) -> "Android_Mid"
                 detectedProfile != null ->
                     if (detectedProfile.endsWith("_Lowest", ignoreCase = true)) "Android_Lowest" else "Android"
                 chipsetProfile != null -> "Android"

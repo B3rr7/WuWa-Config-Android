@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wuwaconfig.app.WuWaConfigApp
+import com.wuwaconfig.app.config.RESOURCE_TIER_HD
+import com.wuwaconfig.app.config.RESOURCE_TIER_SD
 import com.wuwaconfig.app.config.gameProfile
 import com.wuwaconfig.app.model.GameMode
 import com.wuwaconfig.app.model.GeneratorOptions
@@ -101,6 +103,10 @@ fun ConfigGenScreen(
     val deployResult by deployHistoryViewModel.deployResult.collectAsStateWithLifecycle()
     val verificationReport by deployHistoryViewModel.verificationReport.collectAsStateWithLifecycle()
     val colorful by viewModel.colorfulUi.collectAsStateWithLifecycle()
+    val deviceResourceTier by deployHistoryViewModel.deviceResourceTier.collectAsStateWithLifecycle()
+    val resourceTierBusy by deployHistoryViewModel.resourceTierBusy.collectAsStateWithLifecycle()
+    val resourceTierMessage by deployHistoryViewModel.resourceTierMessage.collectAsStateWithLifecycle()
+    val resourceTierMessageIsError by deployHistoryViewModel.resourceTierMessageIsError.collectAsStateWithLifecycle()
 
     fun tint(color: Color): Color = if (colorful) color else NeonCyan
 
@@ -147,7 +153,8 @@ fun ConfigGenScreen(
     var disableAutoAdjust by rememberSaveable { mutableStateOf(false) }
     var enableGSR by rememberSaveable { mutableStateOf(false) }
     var experimentalCvars by rememberSaveable { mutableStateOf(false) }
-    var forceHdResourceTier by rememberSaveable { mutableStateOf(false) }
+    // 0 = default (SD / DeviceStorage.db untouched), 2 = HD override active.
+    var resourceQualityTierOption by rememberSaveable { mutableStateOf(0) }
 
     var gameMode by rememberSaveable { mutableStateOf(GameMode.Overworld) }
 
@@ -208,8 +215,30 @@ fun ConfigGenScreen(
         disableAutoAdjust = o.disableAutoAdjust
         enableGSR = o.enableGSR
         experimentalCvars = o.experimentalCvars
-        forceHdResourceTier = o.forceHdResourceTier
+        resourceQualityTierOption = o.resourceQualityTier ?: 0
         gameMode = o.mode
+    }
+
+    LaunchedEffect(backendStatus.connected) {
+        if (backendStatus.connected) {
+            deployHistoryViewModel.clearResourceTierMessage()
+            deployHistoryViewModel.refreshDeviceResourceTier()
+        } else {
+            deployHistoryViewModel.resetDeviceResourceTier()
+        }
+    }
+
+    // Keep the generator option aligned with the tier read from the device, so
+    // generating with no explicit toggle still preserves HD when the phone is HD.
+    LaunchedEffect(savedOptions, deviceResourceTier) {
+        if (savedOptions == null) return@LaunchedEffect
+        when (deviceResourceTier) {
+            RESOURCE_TIER_HD -> {
+                resourceQualityTierOption = RESOURCE_TIER_HD
+                generateDeviceProfiles = true
+            }
+            RESOURCE_TIER_SD -> resourceQualityTierOption = 0
+        }
     }
 
     var showDeployDialog by rememberSaveable { mutableStateOf(false) }
@@ -328,6 +357,100 @@ fun ConfigGenScreen(
                 verificationReport?.let { report ->
                     item(key = "verification") {
                         VerificationBadge(report)
+                    }
+                }
+
+                item(key = "resource_tier") {
+                    val hdSelected = deviceResourceTier?.let { it == RESOURCE_TIER_HD } ?: (resourceQualityTierOption == RESOURCE_TIER_HD)
+                    val canToggleTier = backendStatus.connected && !isApplying && !isGenerating && !resourceTierBusy
+                    GlassCard(accentColor = tint(NeonAmber)) {
+                        GlassCardHeader("Force HD Resource Tier", tint(NeonAmber))
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Experimental feature — use at your own risk. It modifies game files " +
+                                "(DeviceStorage.db and DeviceProfiles.ini) and may trigger or break " +
+                                "Kuro's Terms of Service. I added this feature for myself; " +
+                                "don't blame me if anything breaks.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tint(NeonRed),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            val sdColor = tint(NeonCyan)
+                            val hdColor = tint(NeonAmber)
+                            FilterChip(
+                                selected = !hdSelected,
+                                onClick = {
+                                    if (!hdSelected && canToggleTier) {
+                                        deployHistoryViewModel.applyDeviceResourceTier(RESOURCE_TIER_SD)
+                                    }
+                                },
+                                enabled = canToggleTier,
+                                label = {
+                                    Text(
+                                        "SD",
+                                        maxLines = 1,
+                                        fontWeight = if (!hdSelected) FontWeight.Bold else FontWeight.Normal,
+                                    )
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors =
+                                    FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = sdColor.copy(alpha = 0.20f),
+                                        selectedLabelColor = sdColor,
+                                    ),
+                            )
+                            FilterChip(
+                                selected = hdSelected,
+                                onClick = {
+                                    if (!hdSelected && canToggleTier) {
+                                        deployHistoryViewModel.applyDeviceResourceTier(RESOURCE_TIER_HD)
+                                    }
+                                },
+                                enabled = canToggleTier,
+                                label = {
+                                    Text(
+                                        "HD",
+                                        maxLines = 1,
+                                        fontWeight = if (hdSelected) FontWeight.Bold else FontWeight.Normal,
+                                    )
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors =
+                                    FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = hdColor.copy(alpha = 0.20f),
+                                        selectedLabelColor = hdColor,
+                                    ),
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        val statusText =
+                            when {
+                                resourceTierBusy -> "Updating DeviceStorage.db..."
+                                !backendStatus.connected -> "Connect to the device (Root mode) to read and switch the tier."
+                                deviceResourceTier == RESOURCE_TIER_HD -> "Current device tier: HD (ResourceQualityTier=2)"
+                                deviceResourceTier == RESOURCE_TIER_SD -> "Current device tier: SD (ResourceQualityTier=1)"
+                                else -> "Reading current device tier..."
+                            }
+                        Text(
+                            statusText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "Requires Root and Wuthering Waves fully closed. DeviceStorage.db is backed up " +
+                                "before every change. The HD pack still downloads in-game (use Wi-Fi).",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        resourceTierMessage?.let { msg ->
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                msg,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (resourceTierMessageIsError) tint(NeonRed) else tint(NeonGreen),
+                            )
+                        }
                     }
                 }
 
@@ -593,25 +716,6 @@ fun ConfigGenScreen(
                                     disabled = "Does not emit the experimental CVar block.",
                                 ),
                         )
-                        GeneratorSwitch(
-                            "Force HD resource tier",
-                            forceHdResourceTier,
-                            onCheckedChange = { checked ->
-                                forceHdResourceTier = checked
-                                if (checked) generateDeviceProfiles = true
-                            },
-                            accentColor = tint(NeonAmber),
-                            details =
-                                ToggleDetails(
-                                    enabled =
-                                        "On deploy: switches the _Lowest DeviceProfiles chain to Android_Mid " +
-                                            "(launcher HD support gate) and sets ResourceQualityTier=2 in " +
-                                            "DeviceStorage.db. Requires Root access and the game fully closed; " +
-                                            "DeviceStorage.db is backed up first. The HD pack itself still " +
-                                            "downloads in-game (use Wi-Fi).",
-                                    disabled = "Keeps DeviceProfiles.ini on Android_Lowest and leaves DeviceStorage.db unchanged.",
-                                ),
-                        )
                     }
                 }
 
@@ -659,7 +763,7 @@ fun ConfigGenScreen(
                             generateDeviceProfiles,
                             onCheckedChange = { checked ->
                                 generateDeviceProfiles = checked
-                                if (!checked) forceHdResourceTier = false
+                                if (!checked) resourceQualityTierOption = 0
                             },
                             accentColor = tint(NeonPurple),
                             details =
@@ -777,7 +881,7 @@ fun ConfigGenScreen(
                                             disableAutoAdjust = disableAutoAdjust,
                                             enableGSR = enableGSR,
                                             experimentalCvars = experimentalCvars,
-                                            forceHdResourceTier = forceHdResourceTier,
+                                            resourceQualityTier = resourceQualityTierOption.takeIf { it != 0 },
                                         )
                                     viewModel.saveGeneratorOptions(opts)
                                     isGenerating = true
@@ -817,7 +921,7 @@ fun ConfigGenScreen(
                                         }
                                     }
                                 },
-                                enabled = !isApplying && !isGenerating,
+                                enabled = !isApplying && !isGenerating && !resourceTierBusy,
                                 accentColor = NeonCyan,
                                 contentColor = Color.White,
                                 modifier = Modifier.weight(1f),
