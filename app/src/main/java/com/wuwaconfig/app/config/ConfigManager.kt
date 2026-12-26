@@ -589,6 +589,8 @@ class ConfigManager(
 
     suspend fun readFullLatestBackupLog(): Result<Pair<String, LogParser.DecodeResult>> = profileExtractor.readFullLatestBackupLog()
 
+    suspend fun applyForceHdResourceTier(onProgress: (String) -> Unit): Result<String> = HdResourceTierManager(context, backend).applyForceHd(onProgress)
+
     // ===== Hash subsystem (delegated to HashMonitor) =====
 
     suspend fun refreshConfigHashes(incrementModifyCount: Boolean = false): Result<String> = hashMonitor.refreshConfigHashes(incrementModifyCount)

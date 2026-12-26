@@ -561,6 +561,14 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
     ) {
         try {
             _verificationReport.value = null
+            if (opts.forceHdResourceTier && !opts.generateDeviceProfiles) {
+                val msg =
+                    "Force HD requires DeviceProfiles.ini to be deployed (the Android_Mid support-gate " +
+                        "override lives there). Re-enable DeviceProfiles.ini and deploy again."
+                addLog("FAILED: $msg", LogLevel.ERROR)
+                _deployResult.value = DeployResult.Failure(msg)
+                return
+            }
             addLog("Deploying generated configs...")
             val preSnapshot = configManager.snapshotHashFile().getOrNull()
 
@@ -635,6 +643,21 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
                         addLog("Hash refresh failed: ${e.message}", LogLevel.ERROR)
                         _deployHashSync.value = "Hash refresh failed: ${e.message}"
                     }
+                var forceHdMessage: String? = null
+                if (opts.forceHdResourceTier) {
+                    _readingProgress.value = 50
+                    addLog("Applying Force HD resource tier...")
+                    val tierResult = configManager.applyForceHdResourceTier { msg -> addLog(msg) }
+                    if (tierResult.isFailure) {
+                        val err = tierResult.exceptionOrNull()?.message ?: "Unknown error"
+                        addLog("FAILED: Force HD resource tier: $err", LogLevel.ERROR)
+                        _deployResult.value =
+                            DeployResult.Failure("Config files deployed, but Force HD resource tier failed: $err")
+                        return
+                    }
+                    forceHdMessage = tierResult.getOrThrow()
+                    addLog("SUCCESS: $forceHdMessage")
+                }
                 if (opts.generateEngine) {
                     addLog("Verifying deployed CVars against ConfigMonitor...")
                     _readingProgress.value = 60
@@ -668,7 +691,16 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
                         report = _verificationReport.value,
                     )
                 }
-                _deployResult.value = DeployResult.Success(result.getOrThrow())
+                _deployResult.value =
+                    DeployResult.Success(
+                        buildString {
+                            append(result.getOrThrow())
+                            forceHdMessage?.let {
+                                append("\n")
+                                append(it)
+                            }
+                        },
+                    )
                 _readingProgress.value = 0
             } else {
                 val err = result.exceptionOrNull()?.message ?: "Unknown error"

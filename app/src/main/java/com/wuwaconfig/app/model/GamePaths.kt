@@ -38,6 +38,7 @@ object GamePaths {
     val LOG_DIR: String get() = "$GAME_ROOT/${profile.logPath}"
     val HASH_MONITOR_PATH: String get() = "$GAME_ROOT/${profile.hashMonitorRelPath}"
     val UE4_COMMAND_LINE_PATH: String get() = "$GAME_ROOT/${profile.ue4CommandLineRelPath}"
+    val DEVICE_STORAGE_DB_PATH: String get() = "${LOG_DIR.substringBeforeLast("/")}/${profile.deviceStorageDbRel}"
 
     val LOG_NAME: String get() = profile.logFileName
 

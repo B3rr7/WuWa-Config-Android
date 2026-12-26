@@ -39,6 +39,7 @@ data class GeneratorOptions(
     val disableAutoAdjust: Boolean = false,
     val enableGSR: Boolean = false,
     val experimentalCvars: Boolean = false,
+    val forceHdResourceTier: Boolean = false,
 )
 
 data class GeneratedIni(

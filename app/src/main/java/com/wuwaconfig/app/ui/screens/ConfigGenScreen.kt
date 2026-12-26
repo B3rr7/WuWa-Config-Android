@@ -147,6 +147,7 @@ fun ConfigGenScreen(
     var disableAutoAdjust by rememberSaveable { mutableStateOf(false) }
     var enableGSR by rememberSaveable { mutableStateOf(false) }
     var experimentalCvars by rememberSaveable { mutableStateOf(false) }
+    var forceHdResourceTier by rememberSaveable { mutableStateOf(false) }
 
     var gameMode by rememberSaveable { mutableStateOf(GameMode.Overworld) }
 
@@ -207,6 +208,7 @@ fun ConfigGenScreen(
         disableAutoAdjust = o.disableAutoAdjust
         enableGSR = o.enableGSR
         experimentalCvars = o.experimentalCvars
+        forceHdResourceTier = o.forceHdResourceTier
         gameMode = o.mode
     }
 
@@ -591,6 +593,25 @@ fun ConfigGenScreen(
                                     disabled = "Does not emit the experimental CVar block.",
                                 ),
                         )
+                        GeneratorSwitch(
+                            "Force HD resource tier",
+                            forceHdResourceTier,
+                            onCheckedChange = { checked ->
+                                forceHdResourceTier = checked
+                                if (checked) generateDeviceProfiles = true
+                            },
+                            accentColor = tint(NeonAmber),
+                            details =
+                                ToggleDetails(
+                                    enabled =
+                                        "On deploy: switches the _Lowest DeviceProfiles chain to Android_Mid " +
+                                            "(launcher HD support gate) and sets ResourceQualityTier=2 in " +
+                                            "DeviceStorage.db. Requires Root access and the game fully closed; " +
+                                            "DeviceStorage.db is backed up first. The HD pack itself still " +
+                                            "downloads in-game (use Wi-Fi).",
+                                    disabled = "Keeps DeviceProfiles.ini on Android_Lowest and leaves DeviceStorage.db unchanged.",
+                                ),
+                        )
                     }
                 }
 
@@ -636,7 +657,10 @@ fun ConfigGenScreen(
                         GeneratorSwitch(
                             "DeviceProfiles.ini",
                             generateDeviceProfiles,
-                            onCheckedChange = { generateDeviceProfiles = it },
+                            onCheckedChange = { checked ->
+                                generateDeviceProfiles = checked
+                                if (!checked) forceHdResourceTier = false
+                            },
                             accentColor = tint(NeonPurple),
                             details =
                                 ToggleDetails(
@@ -753,6 +777,7 @@ fun ConfigGenScreen(
                                             disableAutoAdjust = disableAutoAdjust,
                                             enableGSR = enableGSR,
                                             experimentalCvars = experimentalCvars,
+                                            forceHdResourceTier = forceHdResourceTier,
                                         )
                                     viewModel.saveGeneratorOptions(opts)
                                     isGenerating = true

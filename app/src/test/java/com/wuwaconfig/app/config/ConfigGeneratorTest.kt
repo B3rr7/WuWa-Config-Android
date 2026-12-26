@@ -250,6 +250,54 @@ class ConfigGeneratorTest {
     }
 
     @Test
+    fun `force HD lifts the detected lowest profile chain to Android_Mid`() {
+        val result =
+            generator.generateWithCorePaths(
+                preset = "balanced",
+                opts = defaultOpts.copy(forceHdResourceTier = true),
+                corePaths = emptyList(),
+                logInfo =
+                    LogInfo(
+                        gpu = "Adreno 618",
+                        socName = "SM7150",
+                        deviceProfile = "Android_Adreno6xx_Lowest",
+                    ),
+            )
+        val dp = result.ini.deviceProfiles
+        assertTrue(
+            "force HD must keep the detected profile name, got:\n$dp",
+            dp.contains("+DeviceProfileNameAndTypes=Android_Adreno6xx_Lowest,Android"),
+        )
+        assertTrue(
+            "force HD must lift the _Lowest base to Android_Mid, got:\n$dp",
+            dp.contains("BaseProfileName=Android_Mid"),
+        )
+        assertFalse(
+            "force HD must not leave the blocked Android_Lowest base",
+            dp.contains("BaseProfileName=Android_Lowest"),
+        )
+    }
+
+    @Test
+    fun `force HD leaves the Android base chain on non-lowest detected profiles`() {
+        val result =
+            generator.generateWithCorePaths(
+                preset = "ultra",
+                opts = defaultOpts.copy(forceHdResourceTier = true),
+                corePaths = emptyList(),
+                logInfo =
+                    LogInfo(
+                        gpu = "Adreno 750",
+                        socName = "SM8650",
+                        deviceProfile = "Android_Adreno7xx",
+                    ),
+            )
+        val dp = result.ini.deviceProfiles
+        assertTrue(dp.contains("BaseProfileName=Android"))
+        assertFalse(dp.contains("BaseProfileName=Android_Mid"))
+    }
+
+    @Test
     fun `detected non-lowest profile uses the Android base chain`() {
         val result =
             generator.generateWithCorePaths(

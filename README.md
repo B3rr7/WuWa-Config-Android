@@ -95,9 +95,12 @@ Unreal Engine INI configs for Wuthering Waves — no root, no PC, no telemetry.
 >   CVars are mirrored into `Engine.ini [SystemSettings]`, which outranks the
 >   DeviceProfile/Scalability layers.
 > - **HD vs SD resource tier** — the game stores `ResourceQualityTier` in
->   `DeviceStorage.db` (`1` = SD, `2` = HD, `0` = none/invalid) and gates tiers remotely
->   per device. INI edits and `-krqlv=hd` cannot force HD on unsupported or low-memory
->   devices; HD resource packs download through the in-game resource update.
+>   `DeviceStorage.db` (`1` = SD, `2` = HD, `0` = none/invalid) and normally gates tiers
+>   per device via the launcher's `Android_Lowest` base-profile chain. A plain INI edit or
+>   `-krqlv=hd` cannot bypass that gate. The generator's **Force HD resource tier** option
+>   (Root, game closed) emits `BaseProfileName=Android_Mid` for `_Lowest` profiles and
+>   sets `ResourceQualityTier=2` in `DeviceStorage.db` after backing it up; the HD pack
+>   still downloads through the in-game resource update.
 > - **C# runtime** — `-ForceEnableCSharpEnvironment` is legacy and unnecessary on
 >   4.0.0+: Sharphereal loads the C# runtime automatically, so the app's C# toggle is
 >   disabled and its sync never touches `UE4CommandLine.txt`.
@@ -218,10 +221,11 @@ Each preset sits on a distinct detail rank, so no two tiers emit identical outpu
 
 **Toggles:** 120 FPS unlock, ultra-quality unlock, VSync, auto-cooling, forced Vulkan,
 HZB occlusion, per-feature disables (fog, chromatic aberration, outlines, motion blur,
-bloom, auto-exposure, SSR), `Hardware.ini` generation from the detected chipset, and
-GameMode (Overworld / Tower of Adversity). Long-press any toggle in the app to see what
-it changes when enabled or disabled. The experimental CVar block keeps only CVars active
-in the WuWa 4.0.0 database (22 of the former 23).
+bloom, auto-exposure, SSR), Force HD resource tier (Root, game closed), `Hardware.ini`
+generation from the detected chipset, and GameMode (Overworld / Tower of Adversity).
+Long-press any toggle in the app to see what it changes when enabled or disabled. The
+experimental CVar block keeps only CVars active in the WuWa 4.0.0 database (22 of the
+former 23).
 
 The full option surface is documented in
 [docs/CONFIG-GENERATOR.md](docs/CONFIG-GENERATOR.md).
@@ -236,7 +240,7 @@ The full option surface is documented in
 | Phone throttling | Set `ReflectionEnvironment=0`, cut dynamic lights and volumetric fog, enable auto-cooling |
 | GPU out of memory crash | Shadow `MaxResolution` 1024, anisotropy 4, `PoolSize` 512, no HD texture packs |
 | Missing or broken textures | Enable `r.HZBOcclusion=1`, mip bias 0–1, raise `PoolSize`, verify DeviceProfiles |
-| HD texture pack rejected / can't enable HD | Device must be HD-capable and not low-memory; `ResourceQualityTier` in `DeviceStorage.db` is remote-gated (`1`=SD, `2`=HD) — INI edits and `-krqlv=hd` cannot force HD. Use the in-game resource update |
+| HD texture pack rejected / can't enable HD | Enable **Force HD resource tier** in the generator options (requires Root and the game closed): it switches `_Lowest` profiles to `Android_Mid` and sets `ResourceQualityTier=2` in the backed-up `DeviceStorage.db`. Plain INI edits and `-krqlv=hd` cannot force HD; the HD pack still downloads through the in-game resource update |
 | Hash mismatch warnings after deploy on 4.0.0+ | The game owns `KuroConfigMonitor.hash` with its own scheme — app raw-MD5 refresh/sync is skipped on 4.0.0+; let the game update the file |
 | Stutter / uneven pacing | Lower render scale if CPU-bound, disable VSync, cap MaxFPS to 60 or 120 |
 | Exynos or Mali underperforming | Start one tier below the Snapdragon equivalent; lower shadow and streaming quality |
@@ -259,7 +263,7 @@ cd WuWa-Config-Android
 
 ./gradlew ktlintCheck        # style gate (CI enforces this)
 ./gradlew lint               # Android Lint
-./gradlew testDebugUnitTest  # 75 test classes, 1,091 tests
+./gradlew testDebugUnitTest  # 77 test classes, 1,120 tests
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/WuWaConfig-debug.apk
 ```
 
@@ -388,7 +392,7 @@ app/src/main/java/com/wuwaconfig/app/
 │   └── ThemePreferencesRepository.kt  DataStore-backed ThemeConfig repository
 │
 ├── model/                        data classes, stores and the log buffer
-│   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (28 fields), GeneratedIni
+│   ├── PresetModels.kt           GameMode, CvarEntry, GeneratorOptions (29 fields), GeneratedIni
 │   ├── GamePaths.kt              every on-device path the app touches, in one place
 │   ├── LogInfo.kt                device facts parsed out of the log banner
 │   ├── LogEntry.kt               LogLevel, LogEntry

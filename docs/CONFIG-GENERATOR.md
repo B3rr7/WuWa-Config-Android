@@ -43,6 +43,7 @@ Mirrors `GeneratorOptions` in `app/src/main/java/com/wuwaconfig/app/model/Preset
 - `optimizeWithCvarDb` — Comment out redundant / unknown / platform-dead CVars
 - `experimentalCvars` — Enable the 22 experimental CVars still present in the WuWa 4.0.0 CVar database (verified on Adreno 618)
 - `enableGSR` — GSR upscaling (`[/Script/GSRTUModule.GSRSettings]`), aimed at low-end devices
+- `forceHdResourceTier` — Force HD resource tier: on deploy, emits `BaseProfileName=Android_Mid` for `_Lowest` profiles in `DeviceProfiles.ini` (bypassing the launcher's `Android_Lowest` support gate) and sets `ResourceQualityTier=2` in `DeviceStorage.db`. Requires Root access and the game fully closed; the database is backed up first. The HD resource pack itself still downloads through the in-game resource update
 - `useAdvancedGen` — Advanced per-device tuning
 - `disableAutoAdjust` — Disable the game's automatic quality adjustment
 - `importFromLog` — Seed the overrides from the CVars found in `Client.log`
