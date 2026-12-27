@@ -866,6 +866,8 @@ private fun ResultCard(result: CalculatorResult) {
 /** The dominant cost, promoted: coin icon, label, and a single large number. */
 @Composable
 private fun ShellCreditHero(group: MaterialGroup) {
+    val context = LocalContext.current
+    val icon = remember { MaterialIcons.uri(context, "Shell Credit") }
     Row(
         modifier =
             Modifier
@@ -876,12 +878,32 @@ private fun ShellCreditHero(group: MaterialGroup) {
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            Icons.Default.Paid,
-            contentDescription = null,
-            tint = NeonGold,
-            modifier = Modifier.size(28.dp),
-        )
+        Box(
+            modifier =
+                Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(NeonGold.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (icon != null) {
+                SubcomposeAsyncImage(
+                    model = icon,
+                    contentDescription = "Shell Credit",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    loading = { Icon(Icons.Default.Paid, contentDescription = null, tint = NeonGold, modifier = Modifier.size(20.dp)) },
+                    error = { Icon(Icons.Default.Paid, contentDescription = null, tint = NeonGold, modifier = Modifier.size(20.dp)) },
+                )
+            } else {
+                Icon(
+                    Icons.Default.Paid,
+                    contentDescription = null,
+                    tint = NeonGold,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
