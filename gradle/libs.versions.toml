@@ -47,7 +47,7 @@ mockito = "5.24.0"
 # documented workaround (android.builtInKotlin=false plus kotlin-android) does
 # not work here because KGP 2.2.20 predates the AGP 9 BaseExtension removal.
 # From 2.3.0 the KSP version is no longer tied to the Kotlin compiler version.
-ksp = "2.3.12"
+ksp = "2.3.16"
 # AppFunctions is a platform API (android.app.appfunctions, API 36+), so the
 # compileSdk floor is what gates it, not minSdk. 1.0.0-alpha11 is the first
 # release whose AppFunctionServiceEntryPoint annotation is stable enough to
