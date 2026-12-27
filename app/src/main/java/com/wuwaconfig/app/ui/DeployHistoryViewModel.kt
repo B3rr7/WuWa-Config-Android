@@ -133,14 +133,20 @@ class DeployHistoryViewModel(application: Application) : AndroidViewModel(applic
         if (targetTier != RESOURCE_TIER_SD && targetTier != RESOURCE_TIER_HD) return
         if (ops.isApplying.value) {
             addLog("Resource tier change skipped: another operation is running", LogLevel.WARNING)
+            _resourceTierMessageIsError.value = true
+            _resourceTierMessage.value = "Another device operation is still running. Wait for it to finish, then tap again."
             return
         }
         if (!app.backendStatusValue.connected) {
+            addLog("Resource tier change skipped: not connected", LogLevel.WARNING)
             _resourceTierMessageIsError.value = true
-            _resourceTierMessage.value = "Connect to the device first."
+            _resourceTierMessage.value = "Connect to the device in Root mode first, then tap SD or HD again."
             return
         }
-        if (_resourceTierBusy.value) return
+        if (_resourceTierBusy.value) {
+            addLog("Resource tier change skipped: tier update already running", LogLevel.WARNING)
+            return
+        }
         _resourceTierBusy.value = true
         _resourceTierMessage.value = null
         val job =

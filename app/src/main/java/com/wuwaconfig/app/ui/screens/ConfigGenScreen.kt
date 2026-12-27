@@ -362,7 +362,7 @@ fun ConfigGenScreen(
 
                 item(key = "resource_tier") {
                     val hdSelected = deviceResourceTier?.let { it == RESOURCE_TIER_HD } ?: (resourceQualityTierOption == RESOURCE_TIER_HD)
-                    val canToggleTier = backendStatus.connected && !isApplying && !isGenerating && !resourceTierBusy
+                    val toggleEnabled = !isApplying && !isGenerating && !resourceTierBusy
                     GlassCard(accentColor = tint(NeonAmber)) {
                         GlassCardHeader("Force HD Resource Tier", tint(NeonAmber))
                         Spacer(Modifier.height(6.dp))
@@ -381,11 +381,11 @@ fun ConfigGenScreen(
                             FilterChip(
                                 selected = !hdSelected,
                                 onClick = {
-                                    if (!hdSelected && canToggleTier) {
+                                    if (hdSelected && toggleEnabled) {
                                         deployHistoryViewModel.applyDeviceResourceTier(RESOURCE_TIER_SD)
                                     }
                                 },
-                                enabled = canToggleTier,
+                                enabled = toggleEnabled,
                                 label = {
                                     Text(
                                         "SD",
@@ -403,11 +403,11 @@ fun ConfigGenScreen(
                             FilterChip(
                                 selected = hdSelected,
                                 onClick = {
-                                    if (!hdSelected && canToggleTier) {
+                                    if (!hdSelected && toggleEnabled) {
                                         deployHistoryViewModel.applyDeviceResourceTier(RESOURCE_TIER_HD)
                                     }
                                 },
-                                enabled = canToggleTier,
+                                enabled = toggleEnabled,
                                 label = {
                                     Text(
                                         "HD",
