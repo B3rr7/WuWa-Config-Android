@@ -82,6 +82,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -260,56 +261,168 @@ private fun CharacterTopBar(
     refreshing: Boolean,
     onRefresh: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        IconButton(onClick = onBack) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .border(1.dp, colors.violet.copy(alpha = 0.35f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.violet, modifier = Modifier.size(20.dp))
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                colors.violet.copy(alpha = if (colors.isLight) 0.18f else 0.34f),
+                                MaterialTheme.colorScheme.surface.copy(alpha = if (colors.isLight) 0.88f else 0.58f),
+                                colors.magenta.copy(alpha = if (colors.isLight) 0.12f else 0.24f),
+                            ),
+                        ),
+                    )
+                    .border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(
+                                colors.violet.copy(alpha = 0.65f),
+                                colors.magenta.copy(alpha = 0.25f),
+                                colors.gold.copy(alpha = 0.45f),
+                            ),
+                        ),
+                        shape,
+                    ),
+        ) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                drawCircle(
+                    color = colors.violet.copy(alpha = 0.12f),
+                    radius = size.minDimension * 0.56f,
+                    center = Offset(size.width * 0.94f, size.height * 0.08f),
+                )
+                drawCircle(
+                    color = colors.magenta.copy(alpha = 0.09f),
+                    radius = size.minDimension * 0.38f,
+                    center = Offset(size.width * 0.08f, size.height * 1.04f),
+                )
+                drawCircle(
+                    color = colors.gold.copy(alpha = 0.06f),
+                    radius = size.minDimension * 0.22f,
+                    center = Offset(size.width * 0.72f, size.height * 0.80f),
+                )
             }
-        }
-        Spacer(Modifier.width(4.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "WUTHERING WAVES",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 2.sp,
-            )
-            Text(
-                "My Characters",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        // This used to be a decorative sparkle badge — a control that looked tappable and
-        // did nothing. It is now the screen's refresh, which the roster and the build both
-        // needed a way to re-fetch.
-        IconButton(onClick = onRefresh, enabled = !refreshing) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .border(1.dp, colors.violet.copy(alpha = 0.30f), RoundedCornerShape(13.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (refreshing) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = colors.violet, strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh roster and build", tint = colors.violet, modifier = Modifier.size(18.dp))
+            Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(42.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                                    .border(1.dp, colors.violet.copy(alpha = 0.45f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.violet, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.gold),
+                            )
+                            Text(
+                                "WUTHERING WAVES",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                letterSpacing = 2.sp,
+                            )
+                        }
+                        Text(
+                            "My Characters",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    IconButton(onClick = onRefresh, enabled = !refreshing) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(42.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(
+                                                colors.violet.copy(alpha = 0.24f),
+                                                colors.magenta.copy(alpha = 0.12f),
+                                            ),
+                                        ),
+                                    )
+                                    .border(1.dp, colors.violet.copy(alpha = 0.42f), RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (refreshing) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = colors.violet, strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Filled.Refresh, contentDescription = "Refresh roster and build", tint = colors.violet, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(colors.violet.copy(alpha = 0.14f))
+                                .border(1.dp, colors.violet.copy(alpha = 0.28f), RoundedCornerShape(50))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            "ROSTER · BUILDS · ECHOES",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.violet,
+                            letterSpacing = 0.8.sp,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(
+                                            colors.gold.copy(alpha = 0.55f),
+                                            colors.magenta.copy(alpha = 0.20f),
+                                            Color.Transparent,
+                                        ),
+                                    ),
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.AutoAwesome,
+                            contentDescription = null,
+                            tint = colors.gold,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
                 }
             }
         }
