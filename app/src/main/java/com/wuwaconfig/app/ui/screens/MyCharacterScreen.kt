@@ -487,45 +487,133 @@ private fun LoginSection(
 
 @Composable
 private fun LoginHero(colors: CharacterColors) {
-    GlassCard(accentColor = colors.violet) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            colors.violet.copy(alpha = if (colors.isLight) 0.22f else 0.38f),
+                            MaterialTheme.colorScheme.surface.copy(alpha = if (colors.isLight) 0.86f else 0.54f),
+                            colors.magenta.copy(alpha = if (colors.isLight) 0.14f else 0.24f),
+                        ),
+                    ),
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(
+                        listOf(
+                            colors.violet.copy(alpha = 0.72f),
+                            colors.magenta.copy(alpha = 0.30f),
+                            colors.gold.copy(alpha = 0.48f),
+                        ),
+                    ),
+                    shape,
+                ),
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            drawCircle(
+                color = colors.violet.copy(alpha = 0.14f),
+                radius = size.minDimension * 0.42f,
+                center = Offset(size.width * 0.94f, size.height * 0.12f),
+            )
+            drawCircle(
+                color = colors.magenta.copy(alpha = 0.10f),
+                radius = size.minDimension * 0.30f,
+                center = Offset(size.width * 0.06f, size.height * 0.88f),
+            )
+            drawCircle(
+                color = colors.gold.copy(alpha = 0.07f),
+                radius = size.minDimension * 0.16f,
+                center = Offset(size.width * 0.74f, size.height * 0.72f),
+            )
+        }
+        Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(58.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(
+                                        colors.violet.copy(alpha = 0.72f),
+                                        colors.magenta.copy(alpha = 0.32f),
+                                        Color.Transparent,
+                                    ),
+                                ),
+                            )
+                            .border(1.dp, colors.violet.copy(alpha = 0.55f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(colors.gold.copy(alpha = 0.16f))
+                                .border(1.dp, colors.gold.copy(alpha = 0.32f), RoundedCornerShape(50))
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            "KURO GUIDE ACCESS",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.gold,
+                            letterSpacing = 0.8.sp,
+                        )
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        "Sign in to continue",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        "Your roster, equipped gear and the guide's build, in one place.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            HeroFeature(Icons.Filled.Shield, "Reads your equipped gear", "Kuro's official guide API", colors, colors.gold)
+            Spacer(Modifier.height(10.dp))
+            HeroFeature(Icons.Filled.Lock, "Password is never stored", "Only the session token is kept", colors, colors.rose)
+            Spacer(Modifier.height(14.dp))
+            Row(
                 modifier =
                     Modifier
-                        .size(58.dp)
-                        .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(colors.violet.copy(alpha = 0.55f), colors.magenta.copy(alpha = 0.18f))))
-                        .border(1.dp, colors.violet.copy(alpha = 0.5f), CircleShape),
-                contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                        .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Sign in to continue",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                Icon(
+                    Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                    modifier = Modifier.size(15.dp),
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
-                    "Your roster, equipped gear and the guide's build, in one place.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "We sign into Kuro's official guide on your behalf to read your account. Your password is used only for that sign-in and is discarded immediately afterwards.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        HeroFeature(Icons.Filled.Shield, "Reads your equipped gear", "Kuro's official guide API", colors, colors.gold)
-        Spacer(Modifier.height(10.dp))
-        HeroFeature(Icons.Filled.Lock, "Password is never stored", "Only the session token is kept", colors, colors.rose)
-        Spacer(Modifier.height(14.dp))
-        Text(
-            "We sign into Kuro's official guide on your behalf to read your account. Your password is used only for that sign-in and is discarded immediately afterwards.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-        )
     }
 }
 
@@ -537,14 +625,23 @@ private fun HeroFeature(
     colors: CharacterColors,
     accent: Color,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(accent.copy(alpha = 0.08f))
+                .border(1.dp, accent.copy(alpha = 0.20f), RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(
             modifier =
                 Modifier
                     .size(34.dp)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(accent.copy(alpha = 0.14f))
-                    .border(1.dp, accent.copy(alpha = 0.3f), RoundedCornerShape(11.dp)),
+                    .background(accent.copy(alpha = 0.16f))
+                    .border(1.dp, accent.copy(alpha = 0.32f), RoundedCornerShape(11.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
