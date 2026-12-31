@@ -2,11 +2,8 @@
 """Generate every WuWaConfig icon raster from the composed master artwork.
 
 `tools/art/icon_master.png` is the full-bleed 1024px square: the neon squircle
-with its gear, `</>`, bolt, stacked cards and `>_` prompt. The render's baked-in
-transparency checkerboard is removed and each corner continues the rim colour
-found at the same angle, so the container's rounded silhouette survives and no
-square shows through the launcher mask. It is the single source for both the
-Android adaptive-icon foreground and the web/PWA icons.
+with its sliders, stacked cards and `>_` prompt. It is the single source for both
+the Android adaptive-icon foreground and the web/PWA icons.
 
 Android layout: an adaptive icon is a 108dp canvas whose central 72dp square is
 what the launcher mask shows. The master is placed exactly on that square, and
@@ -45,7 +42,7 @@ SAFE = 72.0
 FAVICON_CROP = (0.28, 0.34, 0.84, 0.90)
 
 
-BG = (0x39, 0x0F, 0x86)  # edge colour; mirrors ic_launcher_background.xml
+BG = (0x1C, 0x00, 0x09)  # edge colour; mirrors ic_launcher_background.xml
 
 
 def adaptive_foreground(master: Image.Image, size: int) -> Image.Image:
