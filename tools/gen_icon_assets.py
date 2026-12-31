@@ -6,9 +6,10 @@ with its sliders, stacked cards and `>_` prompt. It is the single source for bot
 the Android adaptive-icon foreground and the web/PWA icons.
 
 Android layout: an adaptive icon is a 108dp canvas whose central 72dp square is
-what the launcher mask shows. The master is placed exactly on that square, and
-the 18dp bleed is a flat edge-colour fill so a launcher that over-zooms for
-parallax still sees field rather than transparency.
+what the launcher mask shows. The master is zoomed slightly to trim its baked-in
+dark margin, then placed on that square; the 18dp bleed is a flat edge-colour fill
+so a launcher that over-zooms for parallax still sees field rather than
+transparency.
 
 Outputs
     app/src/main/res/drawable-{m,h,x,xx,xxx}hdpi/ic_launcher_foreground.png
@@ -41,6 +42,10 @@ SAFE = 72.0
 # illegible at 16px. Fractions of the master.
 FAVICON_CROP = (0.28, 0.34, 0.84, 0.90)
 
+# Trim the master's baked-in dark margin so the art fills the launcher's circular
+# mask instead of sitting smaller than neighbouring icons.
+FOREGROUND_ZOOM = 1.10
+
 
 BG = (0x1C, 0x00, 0x09)  # edge colour; mirrors ic_launcher_background.xml
 
@@ -48,14 +53,19 @@ BG = (0x1C, 0x00, 0x09)  # edge colour; mirrors ic_launcher_background.xml
 def adaptive_foreground(master: Image.Image, size: int) -> Image.Image:
     """Master on the 72dp safe square over a flat field.
 
-    The 18dp bleed is never shown by a launcher, so it is a flat fill rather than
-    an extension of the artwork: extending it streaked badly at the diagonals and
-    bought nothing.
+    The master is centre-zoomed by FOREGROUND_ZOOM before pasting so the neon frame
+    reaches the mask edge. The 18dp bleed is never shown by a launcher, so it is a
+    flat fill rather than an extension of the artwork: extending it streaked badly
+    at the diagonals and bought nothing.
     """
     art_px = round(size * SAFE / VIEWPORT)
     off = (size - art_px) // 2
+    zoom_px = round(art_px * FOREGROUND_ZOOM)
+    zoomed = master.resize((zoom_px, zoom_px), Image.LANCZOS)
+    inset = (zoom_px - art_px) // 2
+    art = zoomed.crop((inset, inset, inset + art_px, inset + art_px))
     canvas = Image.new("RGB", (size, size), BG)
-    canvas.paste(master.resize((art_px, art_px), Image.LANCZOS), (off, off))
+    canvas.paste(art, (off, off))
     return canvas
 
 

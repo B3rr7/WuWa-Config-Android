@@ -16,8 +16,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - **Launcher icon** — new neon pink squircle with sliders, stacked cards and the
-  `>_` prompt; adaptive foregrounds, background fallback (`#1C0009`), monochrome
-  reduction, and the site/PWA rasters regenerated from the new master.
+  `>_` prompt; adaptive foregrounds (zoomed 10% to fill circular launcher masks),
+  background fallback (`#1C0009`), monochrome reduction, and the site/PWA rasters
+  regenerated from the new master.
 - **WuWa 4.0.0** — detected device profiles win over the chipset fallback, `_Lowest`
   chains derive `BaseProfileName=Android_Lowest`, and critical DeviceProfiles CVars
   mirror into `Engine.ini [SystemSettings]`.
